@@ -84,7 +84,7 @@ Estas diferencias son **indicios, no pruebas**: he comparado más de veinte cart
 - **Jugable:** bajas al menos un Dreepy y tienes alguna forma de seguir.
 - **Brick:** no llegas a ningún Dreepy, o lo bajas y no tienes nada con lo que continuar.
 
-No cuenta lo que haga el rival. Si te bloquea los Objetos en su primer turno, muchas manos jugables se vuelven malas.
+Este cálculo no cuenta lo que haga el rival. Eso está más abajo, en «Aguante a la disrupción».
 
 | Lista | Mulligan | Brick |
 |---|---|---|
@@ -95,6 +95,8 @@ No cuenta lo que haga el rival. Si te bloquea los Objetos en su primer turno, mu
 Shaymin es un Básico más: baja los mulligans y sube un poco los bricks. La cuarta Pokétableta sí se nota.
 
 **Premios:** una carta de una sola copia está premiada el 10 % de las veces, y al menos uno de tus dos Blaziken, el 19,2 %. Compruébalo la primera vez que busques en la baraja.
+
+{{disrupcion}}
 
 ## Mejores y peores enfrentamientos
 

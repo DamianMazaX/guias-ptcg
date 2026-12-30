@@ -2,6 +2,7 @@ import { esc, datos, pc, fecha, suma, imagen, VENT, iconos, nombre, wr, seg, rej
 import { mimazo } from './mimazo.js';
 import { diario } from './diario.js';
 import { guias, guia } from './guias.js';
+import { fichas } from './fichas.js';
 const $v = document.getElementById('v');
 document.addEventListener('error', e => {
   const i = e.target; if (i.tagName !== 'IMG') return;
@@ -71,12 +72,12 @@ const vistas = {
       <h2>Clasificación</h2>${t.jugadores.slice(0, 32).map(j => `<details><summary>${j.p}.º ${esc(j.n)} ${j.r ? `(${j.r.join('-')})` : ''}<small>${esc(nombre(z, j.m))}</small></summary>${j.l ? rejilla(j.l, C) + botones(j.l) : '<p class="nota">Lista no publicada.</p>'}</details>`).join('')}`;
   },
 };
-Object.assign(vistas, { mimazo, diario, guias, guia });
+Object.assign(vistas, { mimazo, diario, guias, guia, fichas });
 
 let turno = 0;
 async function ruta() {
   const yo = ++turno, [camino, q] = (location.hash.slice(2) || 'meta').split('?'), [s, ...r] = camino.split('/');
-  const act = { mazo: 'meta', torneo: 'torneos', guia: 'guias', prob: 'mimazo' }[s] || s;
+  const act = { mazo: 'meta', torneo: 'torneos', guia: 'guias', fichas: 'diario', prob: 'mimazo' }[s] || s;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === `#/${act}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   let h;
   try { h = await (Object.hasOwn(vistas, s) ? vistas[s] : vistas.meta)(decodeURIComponent(r.join('/')), new URLSearchParams(q)); }

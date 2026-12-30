@@ -190,6 +190,7 @@ async function completarCartas() {
       if (es?.name && es.name !== en.name) c.es = es.name;
       if (en.regulationMark) c.r = en.regulationMark;
       if (en.stage) c.s = en.stage;
+      if (en.abilities?.length && en.types?.includes('Colorless')) c.y = 1; // la Torre de Defensa del Team Rocket le quita la habilidad
       const sub = en.trainerType || en.energyType; if (sub) c.t = sub;
       c.f = c.c === 'P' ? `${en.name}|${en.hp}|${(en.abilities || []).map(a => a.name)}|${(en.attacks || []).map(a => a.name + (a.damage || ''))}` : en.name;
     } else { c.x = 1; c.f = c.c === 'P' ? `${nombre}|${k}` : nombre; }

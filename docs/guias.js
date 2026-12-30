@@ -1,6 +1,6 @@
 import { esc, datos, pc, fecha, suma, nombre, rejilla, botones, wr, listaMazos, slugDe, md, mio, guardarMio, textos, hoy, nuevoId, copiar, descargar } from './comun.js';
-import { leerLista, mulligan, inicios } from './prob.js';
-import { rejillaSuelta } from './mimazo.js';
+import { leerLista, mulligan, inicios, salidasPorDefecto } from './prob.js';
+import { rejillaSuelta, panelDisrupcion } from './mimazo.js';
 import { aMapa, identificar } from './analisis.js';
 
 const MAX = 180000; // tope de caracteres de transcripción dentro del encargo
@@ -14,10 +14,11 @@ export async function guias(sub, q) {
     <h2>Mis guías</h2><p class="nota">Solo se ven en este navegador.</p>${mio.guias.map(x => fila(`#/guia/mia/${encodeURIComponent(x.id)}`, x.titulo, x.md ? nombre(z, x.mazo) : 'Pendiente de escribir', x.fecha)).join('') || '<p>No has creado ninguna.</p>'}` };
 }
 
-// Bloques que una guía puede incluir en una línea propia: {{lista}}, {{inicios}}, {{cruces}} y {{cartas TWM-130 JTG-24}}. En el texto, [[TWM-130]] enlaza una carta.
+// Bloques que una guía puede incluir en una línea propia: {{lista}}, {{inicios}}, {{disrupcion}}, {{cruces}} y {{cartas TWM-130 JTG-24}}. En el texto, [[TWM-130]] enlaza una carta.
 async function componer(t, g, C, z) {
   const nom = k => esc(C[k]?.es || C[k]?.en || k), con = [];
   let cruces = '';
+  const textoCartas = t.includes('{{disrupcion}}') ? await datos('data/textos.json') : {};
   if (t.includes('{{cruces}}')) {
     const M = await datos(`data/m/${encodeURIComponent(g.mazo)}.json`).catch(() => null), r = Object.entries(M?.cruces.online30 || {}).filter(([k, x]) => k !== 'other' && k !== 'otros' && suma(x) >= 30).sort((a, b) => b[1][0] / suma(b[1]) - a[1][0] / suma(a[1]));
     const tb = (n, f) => { const l = r.filter(x => f(x[1][0] / suma(x[1]))); return l.length ? `<h3>${n}</h3><div class="tabla"><table><tr><th>Rival</th><th class="num">Victorias</th><th class="num">Partidas</th></tr>${l.map(([k, x]) => `<tr><td><a href="#/mazo/${encodeURIComponent(k)}?v=online30">${esc(nombre(z, k))}</a></td><td class="num">${wr(x)}</td><td class="num">${suma(x)}</td></tr>`).join('')}</table></div>` : ''; };
@@ -31,6 +32,7 @@ async function componer(t, g, C, z) {
     if (m[1] === 'cartas') return rejillaSuelta(m[2].split(/\s+/).map(k => ({ k })), C);
     if (m[1] === 'cruces') return cruces || '<p>Ahora mismo no hay ningún cruce con 30 partidas o más.</p>';
     if (m[1] === 'inicios' && g.inicio && L.length) { con.push(v => conInicios(v.querySelector('#ini'), L, g, C)); return '<div id="ini"></div>'; }
+    if (m[1] === 'disrupcion' && L.length) { con.push(v => v.querySelector('#disr').replaceWith(panelDisrupcion({ lista: L.map(x => ({ ...x, c: C[x.k]?.c })) }, C, salidasPorDefecto(L, C, textoCartas)))); return '<div id="disr"></div>'; }
     return '';
   }).join('');
   return { h, con };
@@ -63,7 +65,7 @@ export async function guia(ruta) {
   if (!g) throw new Error('Esa guía no existe.');
   const t = mia ? g.md : await datos(`guias/${encodeURIComponent(ruta)}.md`);
   const K = await componer(t || '', g, C, z);
-  return { h: `<article class="guia"><h1>${esc(g.titulo)}</h1><p class="nota">${fecha(g.fecha)}${z[g.mazo] ? ` · <a href="#/mazo/${encodeURIComponent(g.mazo)}">Datos de ${esc(nombre(z, g.mazo))}</a>` : ''}</p>${mia ? `<p><a class="bot" href="#/guias/nueva?e=${encodeURIComponent(g.id)}">Editar</a><button id="baj">Descargar .md</button><button id="del">Borrar</button></p>` : ''}${g.lista && !(t || '').includes('{{lista}}') ? rejilla(g.lista, C) + botones(g.lista) : ''}${t ? K.h : '<p>Esta guía todavía no tiene texto. Entra en Editar para copiar el encargo o escribirla.</p>'}</article>`,
+  return { h: `<article class="guia"><h1>${esc(g.titulo)}</h1><p class="nota">${fecha(g.fecha)}${z[g.mazo] ? ` · <a href="#/mazo/${encodeURIComponent(g.mazo)}">Datos de ${esc(nombre(z, g.mazo))}</a>` : ''}${g.fichas ? ` · <a href="#/fichas/${encodeURIComponent(g.mazo)}">Fichas para presenciales</a>` : ''}</p>${mia ? `<p><a class="bot" href="#/guias/nueva?e=${encodeURIComponent(g.id)}">Editar</a><button id="baj">Descargar .md</button><button id="del">Borrar</button></p>` : ''}${g.lista && !(t || '').includes('{{lista}}') ? rejilla(g.lista, C) + botones(g.lista) : ''}${t ? K.h : '<p>Esta guía todavía no tiene texto. Entra en Editar para copiar el encargo o escribirla.</p>'}</article>`,
     al: v => {
       K.con.forEach(f => f(v));
       if (!mia) return;

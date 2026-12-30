@@ -96,3 +96,54 @@ export function inicios(lista, rol, veces = 50) {
   }
   return r;
 }
+
+/** Efectos del rival. mano: cartas que robas tras perder la mano; fondo: la mano va debajo de la baraja en vez de barajarse. */
+export const EFECTOS = {
+  nada: { n: 'Sin disrupción' }, torre: { n: 'Torre del Team Rocket', torre: 1 }, polen: { n: 'Polen Picazón', polen: 1 },
+  juez: { n: 'Juez', mano: 4 }, juezTorre: { n: 'Juez + Torre', mano: 4, torre: 1 }, juezPolen: { n: 'Juez + Polen', mano: 4, polen: 1 },
+  roja: { n: 'Tarjeta Roja Especial', mano: 3, fondo: 1 },
+  sello: { n: 'Sello Injusto', mano: 2 }, selloTorre: { n: 'Sello + Torre', mano: 2, torre: 1 }, selloPolen: { n: 'Sello + Polen', mano: 2, polen: 1 },
+};
+/** ¿Sirve la salida s ({ objeto, incolora }) bajo el efecto e? */
+export const sirve = (s, e) => !!s && !(e.polen && s.objeto) && !(e.torre && s.incolora);
+
+/**
+ * P(tener al menos una salida que sirva en tu turno) bajo cada efecto.
+ * Reparte una mano válida, deja un Básico en mesa, aparta 6 premios, roba `robos`, aplica el efecto y roba la carta del turno.
+ * salidas: { clave: { objeto, incolora } }.
+ */
+export function disrupcion(lista, salidas, { robos = 1, veces = 20000, efectos = EFECTOS } = {}) {
+  const a = lista.flatMap(c => Array(c.n).fill(c)), r = Object.fromEntries(Object.keys(efectos).map(k => [k, 0]));
+  if (!a.some(c => c.basico) || a.length < 20 + robos) return r;
+  const mezcla = (x, desde, hasta) => { for (let i = desde; i < hasta; i++) { const j = i + Math.floor(Math.random() * (x.length - i)); [x[i], x[j]] = [x[j], x[i]]; } };
+  for (let v = 0; v < veces; v++) {
+    do mezcla(a, 0, 7); while (!a.slice(0, 7).some(c => c.basico));
+    mezcla(a, 7, a.length);
+    const activo = a.findIndex(c => c.basico), mano = a.slice(0, 7).filter((_, i) => i !== activo).concat(a.slice(13, 13 + robos)), mazo = a.slice(13 + robos);
+    for (const [k, e] of Object.entries(efectos)) {
+      let fin;
+      if (!e.mano) fin = [...mano, mazo[0]];
+      else if (e.fondo) fin = mazo.slice(0, e.mano + 1);
+      else { const t = [...mazo, ...mano]; mezcla(t, 0, e.mano + 1); fin = t.slice(0, e.mano + 1); }
+      if (fin.some(c => sirve(salidas[c.k], e))) r[k]++;
+    }
+  }
+  for (const k in r) r[k] /= veces;
+  return r;
+}
+
+/** Salidas por defecto: cartas que roban varias o buscan cualquier carta, y los Básicos que lo hacen al bajar. */
+export function salidasPorDefecto(lista, C, T) {
+  const s = {}, texto = k => (T[k] || '').replace(/tu rival roba/gi, '');
+  for (const { k } of lista) {
+    const c = C[k], t = texto(k); if (!c) continue;
+    if (c.c === 'P' && c.s === 'Basic' && /cuando juegas este Pokémon de tu mano a tu Banca[^·]*(Busca en tu baraja (hasta )?\d cartas?|roba \d)/i.test(t)) s[k] = { objeto: false, incolora: !!c.y };
+    if (c.c === 'T' && ['Item', 'Supporter'].includes(c.t) && !/solo si (alguno|a tu rival)/i.test(t) && (/\broba(s|r)? (hasta )?\d+ cartas/i.test(t) || /Busca en tu baraja (hasta )?\d cartas?\b(?! de Energía)/i.test(t) || /Busca en tu baraja 1 Pokémon Básico, 1/i.test(t))) s[k] = { objeto: c.t === 'Item', incolora: false };
+  }
+  // Un buscador de cualquier Pokémon es salida si encuentra a uno de esos Básicos.
+  const p = Object.keys(s).filter(k => C[k].c === 'P');
+  if (p.length) for (const { k } of lista) if (C[k]?.t === 'Item' && /Busca en tu baraja 1 Pokémon, enséñalo/i.test(texto(k))) s[k] = { objeto: true, incolora: p.every(x => C[x].y) };
+  return s;
+}
+/** Una carta que el usuario marca a mano. */
+export const comoSalida = c => ({ objeto: c?.t === 'Item', incolora: !!c?.y });

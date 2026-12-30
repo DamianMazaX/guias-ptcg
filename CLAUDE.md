@@ -6,7 +6,9 @@ Espacio para analizar mazos competitivos de **Pokémon TCG (físico / PTCG Live,
 - `scripts/sync.mjs`: baja torneos de Limitless (online de 100+ jugadores, 30 días; presenciales, 60 días) y cartas de TCGdex a `docs/data/`. Es incremental. Límite de Limitless: 50 peticiones cada 5 min (el script espera solo).
 - `scripts/ptcg.mjs`: consultas `meta`, `mazo`, `carta`, `prob`, `comparar`. Ejecutarlo sin argumentos muestra el uso.
 - `docs/`: web móvil (GitHub Pages). `docs/prob.js` es el único motor de probabilidad, compartido con la CLI; tras tocarlo, `node scripts/test-prob.mjs`.
-  - `comun.js` utilidades y almacén local, `app.js` meta/torneos/rutas, `mimazo.js` importador, manos y probabilidad, `analisis.js` reconocimiento y propuestas (sin DOM), `diario.js` partidas y torneos, `live.js` lector de registros de TCG Live, `guias.js` guías.
+  - `comun.js` utilidades y almacén local, `app.js` meta/torneos/rutas, `mimazo.js` importador, manos y probabilidad, `analisis.js` reconocimiento y propuestas (sin DOM), `diario.js` partidas y torneos, `live.js` lector de registros de TCG Live, `guias.js` guías, `fichas.js` fichas por rival para presenciales (`#/fichas/<mazo>`).
+  - `estilo.css`: tema Pokédex propio (carcasa roja, lente, pantalla con marco), claro y oscuro. Inspirado en un diseño ajeno: no copiar sus gráficos.
+  - Disrupción en `prob.js`: `EFECTOS`, `disrupcion`, `salidasPorDefecto`. `y: 1` en `cartas.json` = Pokémon Incoloro con habilidad (lo anula la Torre del Team Rocket).
   - Diario, mazos y guías propias viven en `localStorage` (`mesa.v1`) e IndexedDB: no cambiar esas claves sin migrar, o los usuarios pierden sus datos. Todo texto externo pasa por `esc()`.
   - Al tocar JS/CSS, subir el número de `N` en `docs/sw.js`. Tests: `test-prob`, `test-live`, `test-analisis`.
   - El repositorio es público: nunca claves, correos ni datos personales.
@@ -21,7 +23,8 @@ Espacio para analizar mazos competitivos de **Pokémon TCG (físico / PTCG Live,
 5. Comprobar: 60 cartas, máximo 4 copias por nombre, 1 AS TÁCTICO, legalidad en Estándar (`carta`), `prob` y `comparar`.
 6. Escribir `docs/guias/<slug>.md` y añadirla a `docs/guias/index.json`: `{slug, titulo, resumen, mazo, fecha, lista}` (`lista` en formato `"4 TWM-128,3 TWM-129"`, `mazo` = id de `mazos.json`).
    Secciones (orden pedido por el usuario): Cómo jugarlo · La lista óptima · Manos iniciales, mulligan y bricks · Mejores y peores enfrentamientos · Qué hacer en cada pairing · Errores frecuentes · Nota final (meta y dificultad) · Fuentes.
-   Bloques propios, solos en su línea: `{{lista}}`, `{{inicios}}` (50 inicios con mulligan y brick; necesita `inicio` en index.json: papeles clave/doble/busca/ultra/motor/sigue, ver `valorar` en prob.js), `{{cruces}}` (datos vivos) y `{{cartas TWM-130 JTG-24}}`. En el texto, `[[TWM-130]]` pone el nombre en español y abre la imagen. Modelo: `docs/guias/dragapult-blaziken.md`.
+   Bloques propios, solos en su línea: `{{lista}}`, `{{inicios}}` (50 inicios con mulligan y brick; necesita `inicio` en index.json: papeles clave/doble/busca/ultra/motor/sigue, ver `valorar` en prob.js), `{{disrupcion}}` (aguante a Juez, Sello, Polen, Torre), `{{cruces}}` (datos vivos) y `{{cartas TWM-130 JTG-24}}`. En el texto, `[[TWM-130]]` pone el nombre en español y abre la imagen. Modelo: `docs/guias/dragapult-blaziken.md`.
+   Fichas: `docs/guias/<slug>.fichas.json` (`{rival: {plan, sale, cartas, haz, evita}}`, frases cortas sacadas de la guía) y `fichas: true` en index.json.
    Verificar cada cuenta de daño con los textos de las cartas. Los enlaces de partidas de YouTube se leen abriendo la transcripción en el navegador.
 
 ## Rigor

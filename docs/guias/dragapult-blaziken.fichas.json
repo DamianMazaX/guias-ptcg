@@ -1,0 +1,266 @@
+{
+ "basic-box": {
+  "plan": "Ataca con Blaziken, no con Dragapult",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-104",
+   "JTG-56",
+   "TEF-123",
+   "DLR-94"
+  ],
+  "haz": [
+   "Monta dos Blaziken si puedes",
+   "Torre pronto: apaga a Kangaskhan y Meowth",
+   "Shaymin en Banca contra la Bomba Torrencial de Ogerpon",
+   "Guarda un Estadio o a Chi-Yu para el Piroducto"
+  ],
+  "evita": [
+   "Exponer a Blaziken si ves Rayo y Lucha: Electrofuria hace 350 con 5 energías",
+   "Dejar a Dragapult de Activo si Clefairy está lista"
+  ]
+ },
+ "dragapult": {
+  "plan": "Gana la guerra de Polen y de Munkidori",
+  "sale": "Segundo",
+  "cartas": [
+   "TWM-130",
+   "ASC-16",
+   "POR-71",
+   "MEG-127"
+  ],
+  "haz": [
+   "Budew y Polen Picazón desde tu primer turno",
+   "Los dos Munkidori en mesa",
+   "Una Energía siempre en el descarte"
+  ],
+  "evita": [
+   "Caramelo a Blaziken sin energía que unir ni Denis",
+   "Contar con Shaymin: no para los contadores"
+  ]
+ },
+ "mega-excadrill": {
+  "plan": "Blaziken lo tumba de un golpe",
+  "sale": "Primero",
+  "cartas": [
+   "PBL-65",
+   "SSP-177"
+  ],
+  "haz": [
+   "Torchic en el primer turno, junto a Dreepy",
+   "Blaziken hace 400 y Excadrill tiene 340 PS",
+   "Alterna con Dragapult mientras Blaziken descansa"
+  ],
+  "evita": [
+   "Darle tiempo: con 5 energías hace 330"
+  ]
+ },
+ "slowking": {
+  "plan": "Corta su preparación del tope de la baraja",
+  "sale": "Primero",
+  "cartas": [
+   "SCR-58",
+   "SFA-47",
+   "SFA-54",
+   "TEF-145"
+  ],
+  "haz": [
+   "Shaymin en Banca: protege a tus Básicos y Drakloak de Kyurem",
+   "Quita la Academia con tu Estadio o con Chi-Yu",
+   "Juez si ha usado Ciberentusiasta: le baraja el mazo"
+  ],
+  "evita": [
+   "Llenar la mesa de ex: Shaymin no los protege",
+   "Gastar los dos Estadios pronto"
+  ]
+ },
+ "lucario-hariyama": {
+  "plan": "Quita la Montaña y castiga tras los 270",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-77",
+   "MEG-73",
+   "MEG-124",
+   "SSP-177"
+  ],
+  "haz": [
+   "Cambia la Montaña Gravedad: te deja en 290 PS",
+   "Ataca fuerte tras Megavalentía: no puede repetirla el turno siguiente"
+  ],
+  "evita": [
+   "Dejar en Banca a alguien caro de retirar: Hariyama lo saca",
+   "Olvidar que cada Potencia Prémium suma 30"
+  ]
+ },
+ "ns-zoroark": {
+  "plan": "Reparte contadores y vacíale la mano",
+  "sale": "Primero",
+  "cartas": [
+   "JTG-98",
+   "ASC-155",
+   "SFA-39",
+   "JTG-143"
+  ],
+  "haz": [
+   "Contadores a los Zoroark desde el primer ataque: tienen 280 PS",
+   "Juez y Sello: necesita cartas para robar"
+  ],
+  "evita": [
+   "Llenar tu descarte de energías si juega Darmanitan",
+   "Fiarte de tus 320 PS: puede llegar a 330"
+  ]
+ },
+ "ogerpon-meganium-hydrapple": {
+  "plan": "Dos Torchic y Fuego a todo",
+  "sale": "Primero",
+  "cartas": [
+   "SCR-14",
+   "TWM-25",
+   "MEG-10"
+  ],
+  "haz": [
+   "Dos Torchic desde el principio",
+   "Derriba a Meganium: hace valer el doble sus energías",
+   "Chi-Yu con Estadio hace 240 a Ogerpon"
+  ],
+  "evita": [
+   "Ir lento: su daño crece con cada energía"
+  ]
+ },
+ "mega-rayquaza": {
+  "plan": "Torre en mesa y dos KO bastan",
+  "sale": "Primero",
+  "cartas": [
+   "DLR-84",
+   "DLR-94",
+   "MEG-104"
+  ],
+  "haz": [
+   "Torre: anula a Rayquaza al bajar, a Kangaskhan y a Meowth",
+   "Derriba a quien guarde las energías"
+  ],
+  "evita": [
+   "Gastar tu Estadio sin motivo: casi todos llevan Piroducto",
+   "Dejarle llegar a 7 energías: son 350"
+  ]
+ },
+ "mega-venusaur": {
+  "plan": "Blaziken lo tumba de un golpe",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-3",
+   "TWM-25"
+  ],
+  "haz": [
+   "Prepara dos Blaziken",
+   "Blaziken hace 400 y Venusaur tiene 380 PS"
+  ],
+  "evita": [
+   "Precipitarte: sus 240 no te tumban de una vez"
+  ]
+ },
+ "alakazam-dudunsparce": {
+  "plan": "Bájale la mano y quita la Jaula",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-56",
+   "TEF-129",
+   "PFL-85"
+  ],
+  "haz": [
+   "Juez y Sello: pega según las cartas de su mano",
+   "Contadores a Abra (40 PS) y Kadabra (80 PS)",
+   "Guarda Estadios y a Chi-Yu para la Jaula de Combate"
+  ],
+  "evita": [
+   "Repartir contadores en Banca con la Jaula en mesa: no entran",
+   "Dejarle acumular mano"
+  ]
+ },
+ "rockets-honchkrow": {
+  "plan": "Vacíale la mano y busca dos premios",
+  "sale": "Primero",
+  "cartas": [
+   "ASC-127",
+   "DRI-51",
+   "DRI-173"
+  ],
+  "haz": [
+   "Juez y Sello: su ataque gasta Partidarios de la mano",
+   "Contadores a Honchkrow, que sí los recibe"
+  ],
+  "evita": [
+   "Contadores a sus Básicos si está Articuno",
+   "Cambiar tus ex por sus Pokémon de un premio"
+  ]
+ },
+ "festival-lead": {
+  "plan": "Quítale el Estadio cada turno",
+  "sale": "Primero",
+  "cartas": [
+   "TWM-18",
+   "TWM-149",
+   "TEF-24"
+  ],
+  "haz": [
+   "Sin Recinto del Festival solo ataca una vez",
+   "Chi-Yu: quita el Estadio y cambia premio por premio",
+   "Órdenes a Rabsca, que protege su Banca"
+  ],
+  "evita": [
+   "Exponer ex sin necesidad",
+   "Contar con los contadores mientras viva Rabsca"
+  ]
+ },
+ "crustle": {
+  "plan": "Chi-Yu, contadores y Munkidori",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-12",
+   "TEF-152",
+   "TWM-39"
+  ],
+  "haz": [
+   "Reserva a Chi-Yu y una Camilla para recuperarlo",
+   "Contadores de Dragapult cuando Crustle esté en Banca",
+   "Con Capa tiene 250 PS: Chi-Yu (240) y 10 más"
+  ],
+  "evita": [
+   "Atacarle con Dragapult o Blaziken: no recibe daño de ex",
+   "Chi-Yu sin Estadio en juego: se queda en 120"
+  ]
+ },
+ "cynthias-garchomp": {
+  "plan": "Mata a los Roserade",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-104",
+   "DRI-8",
+   "DRI-162"
+  ],
+  "haz": [
+   "Roserade tiene 130 PS y es débil a Fuego",
+   "Castiga el turno después de los 260: se queda sin energías"
+  ],
+  "evita": [
+   "Dejar dos Roserade en mesa: sus 260 pasan a 320",
+   "Confiarte: es tu peor dato, con pocas partidas"
+  ]
+ },
+ "dhelmise": {
+  "plan": "Dos Blaziken y Munkidori curando",
+  "sale": "Primero",
+  "cartas": [
+   "PBL-39",
+   "PBL-34",
+   "JTG-56"
+  ],
+  "haz": [
+   "Cura 30 a Blaziken: así aguanta dos golpes de 170",
+   "Contadores a Dhelmise, que sí los recibe"
+  ],
+  "evita": [
+   "Contadores a Banette: los ignora",
+   "Llenar la Banca y dejar fuera a Munkidori"
+  ]
+ }
+}

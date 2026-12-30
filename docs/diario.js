@@ -202,7 +202,7 @@ async function torneo(id, _, z) {
   const texto = `${t.nombre} (${fecha(t.fecha)})\n${nombre(z, t.mazo)} · ${r.join('-')}${t.puesto ? ` · ${t.puesto}.º${t.jug ? ` de ${t.jug}` : ''}` : ''}\n\n${ps.map(p => `R${p.ronda || '?'} ${p.esp ? ESP[p.esp] : `${p.juegos.map(j => j.r).join('')} ${nombre(z, p.rival)}`}`).join('\n')}`;
   return { h: `<h1>${esc(t.nombre)}</h1><p class="nota">${fecha(t.fecha)} · ${TIPO[t.tipo] || ''}${t.puesto ? ` · ${esc(t.puesto)}.º${t.jug ? ` de ${esc(t.jug)}` : ''}` : ''}</p>
     <div class="kpi"><div><strong>${r.join('-')}</strong>${esc(nombre(z, t.mazo))}</div><div><strong>${r[0] * 3 + r[2]}</strong>puntos</div></div>
-    <p><a class="bot" href="#/diario/nueva?t=${esc(id)}">Añadir ronda ${ps.length + 1}</a><button id="comp">Compartir</button></p>
+    <p><a class="bot" href="#/diario/nueva?t=${esc(id)}">Añadir ronda ${ps.length + 1}</a>${t.tipo !== 'online' ? `<a class="bot" href="#/fichas/${encodeURIComponent(t.mazo)}?t=${encodeURIComponent(id)}">Fichas por rival</a>` : ''}<button id="comp">Compartir</button></p>
     ${ps.map(p => `<a class="ronda r${resultado(p)}" href="#/diario/partida/${esc(p.id)}"><b>${esc(p.ronda || '–')}</b>${iconos(z[p.rival])}<span>${esc(p.esp ? ESP[p.esp] : nombre(z, p.rival))}</span><strong>${p.esp ? '' : p.juegos.map(j => j.r).join('')}</strong></a>`).join('')}
     ${t.notas ? `<h2>Notas</h2><p class="notas">${esc(t.notas)}</p>` : ''}
     <p style="margin-top:24px"><a class="bot" href="#/diario/torneos?e=${esc(id)}">Editar torneo</a><button id="del">Borrar torneo</button></p>`,

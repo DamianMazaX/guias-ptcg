@@ -1,5 +1,5 @@
 import { esc, datos, pc, fecha, suma, nombre, wr, iconos, rejilla, exportar, botones, opciones, mio, guardarMio, nuevoId, hoy, slugDe } from './comun.js';
-import { leerLista, mulligan, ver, algunaPremiada, combo } from './prob.js';
+import { leerLista, mulligan, ver, algunaPremiada, combo, EFECTOS, sirve, disrupcion, salidasPorDefecto, comoSalida } from './prob.js';
 import { aMapa, identificar, analizar, canon } from './analisis.js';
 
 const SUB = { '': 'Análisis', manos: 'Manos iniciales', prob: 'Probabilidad' };
@@ -87,23 +87,40 @@ export function barajar(a) { for (let i = a.length - 1; i > 0; i--) { const j = 
 async function manos(zona, L, C) {
   if (!L.basicos) throw new Error('La lista no tiene ningún Pokémon Básico reconocido.');
   if (L.total < 20) throw new Error('Hacen falta al menos 20 cartas para repartir.');
-  let mazo, mano, premios, mull, verPremios, robadas; const cuenta = { buenas: 0, malas: 0 };
+  const T = await datos('data/textos.json'), salidas = salidasPorDefecto(L.lista, C, T);
+  let mazo, mano, premios, mull, verPremios, robadas, mesa, ef, dicho; const cuenta = { buenas: 0, malas: 0 };
   const cartas = L.lista.flatMap(x => Array(x.n).fill(x));
   const foto = l => rejillaSuelta(l, C);
   const nueva = () => {
     mull = 0; do { mazo = barajar([...cartas]); mano = mazo.splice(0, 7); if (mano.some(x => x.basico)) break; mull++; } while (true);
-    premios = mazo.splice(0, 6); verPremios = false; robadas = 0; pinta();
+    premios = mazo.splice(0, 6); verPremios = false; robadas = 0; mesa = null; ef = {}; dicho = ''; pinta();
   };
+  // El rival actúa: dejas un Básico en mesa, pierdes la mano y robas también la carta de tu turno.
+  const golpe = e => {
+    if (!mesa) { const b = mano.filter(x => x.basico).sort((x, y) => y.n - x.n)[0]; if (b) { mesa = b; mano.splice(mano.indexOf(b), 1); } }
+    if (e.fondo) mazo.push(...barajar(mano)); else mazo = barajar([...mazo, ...mano]);
+    mano = mazo.splice(0, e.mano + 1); robadas = 0; dicho = `${e.n}: ${e.mano} cartas y el robo de tu turno.`; pinta();
+  };
+  const veredicto = () => { const s = [...new Set(mano.filter(x => sirve(salidas[x.k], ef)).map(x => x.es || x.nombre))]; return s.length ? `<strong class="bien">Tienes salida:</strong> ${esc(s.join(', '))}.` : '<strong class="mal">Sin salida:</strong> ninguna carta para rehacer la mano.'; };
   const pinta = () => {
     const t = cuenta.buenas + cuenta.malas;
     zona.innerHTML = `<div class="acciones"><button class="pri" data-a="nueva">Nueva mano</button><button data-a="robar" ${mazo.length ? '' : 'disabled'}>Robar carta</button><button data-a="premios">${verPremios ? 'Ocultar' : 'Ver'} premios</button><button data-a="rebaraja">Mano al mazo y robar 6</button></div>
       <p class="nota">${mull ? `Has hecho ${mull} mulligan${mull > 1 ? 's' : ''} antes de esta mano. ` : ''}${mano.length} cartas en mano${robadas ? `, ${robadas} robadas` : ''}; quedan ${mazo.length} en el mazo.</p>
       ${foto(mano)}${verPremios ? `<h2>Premios</h2>${foto(premios)}` : ''}
+      <h2>¿Y si el rival te frena?</h2>
+      <div class="acciones">${['juez', 'sello', 'roja'].map(k => `<button data-g="${k}">${EFECTOS[k].n}</button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" data-e="polen" ${ef.polen ? 'checked' : ''}> Polen Picazón: sin Objetos</label><label class="chk"><input type="checkbox" data-e="torre" ${ef.torre ? 'checked' : ''}> Torre del Team Rocket: Incoloros sin habilidad</label>
+      <p aria-live="polite">${dicho ? `${esc(dicho)} ` : ''}${mesa ? `En mesa: ${esc(mesa.es || mesa.nombre)}. ` : ''}${veredicto()}</p>
       <p><button data-a="buena">Me la quedo contento</button><button data-a="mala">Mano mala</button> ${t ? `<small>${cuenta.buenas} buenas de ${t} (${pc(cuenta.buenas / t, 0)})</small>` : ''}</p>
+      <div id="dis"></div>
       <h2>Qué queda en el mazo</h2><p class="nota">Tras repartir 7 cartas y 6 premios. 40.000 repartos válidos, sin contar los mulligans.</p><div id="tb">${tablaResto}</div>`;
+    const fig = zona.querySelectorAll('.cartas')[0].children; mano.forEach((x, i) => { if ((ef.polen && C[x.k]?.t === 'Item') || (ef.torre && C[x.k]?.y)) fig[i].classList.add('frenada'); });
+    zona.querySelector('#dis').replaceWith(panel);
   };
-  const tablaResto = resto(L);
+  const tablaResto = resto(L), panel = panelDisrupcion(L, C, salidas, () => pinta());
+  zona.onchange = e => { const k = e.target.dataset.e; if (k) { ef[k] = e.target.checked; pinta(); } };
   zona.onclick = e => {
+    const g = e.target.closest('[data-g]'); if (g) return golpe(EFECTOS[g.dataset.g]);
     const a = e.target.closest('button')?.dataset.a; if (!a) return;
     if (a === 'nueva') nueva();
     else if (a === 'buena' || a === 'mala') { cuenta[`${a}s`]++; nueva(); }
@@ -112,6 +129,19 @@ async function manos(zona, L, C) {
     else if (a === 'rebaraja') { mazo = barajar([...mazo, ...mano]); mano = mazo.splice(0, 6); robadas = 0; pinta(); }
   };
   nueva();
+}
+/** Tabla de probabilidades bajo cada efecto, con las salidas editables. Devuelve un nodo. */
+export function panelDisrupcion(L, C, salidas, alCambiar) {
+  const d = document.createElement('section');
+  const pinta = () => {
+    const r = disrupcion(L.lista, salidas), abierto = d.querySelector('details')?.open;
+    d.innerHTML = `<h2>Aguante a la disrupción</h2><p class="nota">Probabilidad de tener al menos una salida en tu turno siguiente: una carta que te rehaga la mano. Son 20.000 repartos.</p>
+      <div class="tabla"><table><tr><th>El rival usa</th><th class="num">Cartas nuevas</th><th class="num">Tienes salida</th></tr>${Object.entries(EFECTOS).map(([k, e]) => `<tr><td>${e.n}</td><td class="num">${e.mano ? `${e.mano} + 1` : '–'}</td><td class="num"><strong class="${r[k] < 0.5 ? 'mal' : r[k] >= 0.7 ? 'bien' : ''}">${pc(r[k], 0)}</strong></td></tr>`).join('')}</table></div>
+      <details ${abierto ? 'open' : ''}><summary><b>Qué cuenta como salida</b><small>${esc(L.lista.filter(x => salidas[x.k]).map(x => x.es || x.nombre).join(', ') || 'Nada marcado')}</small></summary>${L.lista.filter(x => x.c !== 'E').map(x => `<label class="chk"><input type="checkbox" data-s="${esc(x.k)}" ${salidas[x.k] ? 'checked' : ''}> ${x.n} ${esc(x.es || x.nombre)}</label>`).join('')}</details>
+      <p class="nota">Cálculo para el principio de la partida: has visto 8 cartas y tienes un Básico en mesa. Sello y Tarjeta Roja suelen llegar más tarde, con menos cartas en la baraja, y ahí el número cambia. No cuenta las habilidades de Pokémon que ya estén en juego.</p>`;
+  };
+  d.onchange = e => { const k = e.target.dataset.s; if (!k) return; e.stopPropagation(); if (e.target.checked) salidas[k] = comoSalida(C[k]); else delete salidas[k]; pinta(); alCambiar?.(); };
+  pinta(); return d;
 }
 export const rejillaSuelta = (l, C) => rejilla(l.map(x => `1 ${x.k}`).join(','), C).replace(/<figcaption>1<\/figcaption>/g, '');
 
