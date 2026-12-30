@@ -1,5 +1,6 @@
-import { esc, datos, pc, fecha, suma, nombre, rejilla, botones, listaMazos, slugDe, md, mio, guardarMio, textos, hoy, nuevoId, copiar, descargar } from './comun.js';
-import { leerLista } from './prob.js';
+import { esc, datos, pc, fecha, suma, nombre, rejilla, botones, wr, listaMazos, slugDe, md, mio, guardarMio, textos, hoy, nuevoId, copiar, descargar } from './comun.js';
+import { leerLista, mulligan, inicios } from './prob.js';
+import { rejillaSuelta } from './mimazo.js';
 import { aMapa, identificar } from './analisis.js';
 
 const MAX = 180000; // tope de caracteres de transcripción dentro del encargo
@@ -13,13 +14,58 @@ export async function guias(sub, q) {
     <h2>Mis guías</h2><p class="nota">Solo se ven en este navegador.</p>${mio.guias.map(x => fila(`#/guia/mia/${encodeURIComponent(x.id)}`, x.titulo, x.md ? nombre(z, x.mazo) : 'Pendiente de escribir', x.fecha)).join('') || '<p>No has creado ninguna.</p>'}` };
 }
 
+// Bloques que una guía puede incluir en una línea propia: {{lista}}, {{inicios}}, {{cruces}} y {{cartas TWM-130 JTG-24}}. En el texto, [[TWM-130]] enlaza una carta.
+async function componer(t, g, C, z) {
+  const nom = k => esc(C[k]?.es || C[k]?.en || k), con = [];
+  let cruces = '';
+  if (t.includes('{{cruces}}')) {
+    const M = await datos(`data/m/${encodeURIComponent(g.mazo)}.json`).catch(() => null), r = Object.entries(M?.cruces.online30 || {}).filter(([k, x]) => k !== 'other' && k !== 'otros' && suma(x) >= 30).sort((a, b) => b[1][0] / suma(b[1]) - a[1][0] / suma(a[1]));
+    const tb = (n, f) => { const l = r.filter(x => f(x[1][0] / suma(x[1]))); return l.length ? `<h3>${n}</h3><div class="tabla"><table><tr><th>Rival</th><th class="num">Victorias</th><th class="num">Partidas</th></tr>${l.map(([k, x]) => `<tr><td><a href="#/mazo/${encodeURIComponent(k)}?v=online30">${esc(nombre(z, k))}</a></td><td class="num">${wr(x)}</td><td class="num">${suma(x)}</td></tr>`).join('')}</table></div>` : ''; };
+    cruces = tb('Mejores', w => w >= .53) + tb('Igualados', w => w < .53 && w > .47) + tb('Peores', w => w <= .47);
+  }
+  const L = (g.lista || '').split(',').filter(Boolean).map(x => { const [n, k] = x.trim().split(' '); return { n: +n, k, nombre: C[k]?.en, es: C[k]?.es, basico: C[k]?.c === 'P' && C[k].s === 'Basic' }; });
+  const h = t.split(/^(\{\{[^}\n]+\}\})$/m).map(b => {
+    const m = /^\{\{(\w+)\s*(.*)\}\}$/.exec(b);
+    if (!m) return md(b).replace(/\[\[([A-Z0-9-]+)\]\]/g, (_, k) => `<button class="carta" data-carta="${k}">${nom(k)}</button>`);
+    if (m[1] === 'lista') return rejilla(g.lista, C) + botones(g.lista);
+    if (m[1] === 'cartas') return rejillaSuelta(m[2].split(/\s+/).map(k => ({ k })), C);
+    if (m[1] === 'cruces') return cruces || '<p>Ahora mismo no hay ningún cruce con 30 partidas o más.</p>';
+    if (m[1] === 'inicios' && g.inicio && L.length) { con.push(v => conInicios(v.querySelector('#ini'), L, g, C)); return '<div id="ini"></div>'; }
+    return '';
+  }).join('');
+  return { h, con };
+}
+
+const VAL = { buena: ['Buena', 'bien'], justa: ['Jugable', ''], mala: ['Brick', 'mal'] };
+function conInicios(d, L, g, C) {
+  const bas = L.reduce((s, x) => s + (x.basico ? x.n : 0), 0), G = inicios(L, g.inicio, 60000), p = v => G.filter(x => x.v === v).length / G.length;
+  const pinta = () => {
+    const r = inicios(L, g.inicio), n = v => r.filter(x => x.v === v).length, mu = r.reduce((s, x) => s + x.mull, 0);
+    d.innerHTML = `<div class="tabla"><table><tr><th></th><th class="num">Real</th><th class="num">Estos 50</th></tr>
+      <tr><td>Mulligan</td><td class="num"><strong>${pc(mulligan(bas))}</strong></td><td class="num">${pc(mu / (50 + mu), 0)}</td></tr>
+      ${Object.entries(VAL).map(([k, [t, c]]) => `<tr><td>${t}</td><td class="num"><strong class="${c}">${pc(p(k))}</strong></td><td class="num">${n(k)} (${pc(n(k) / 50, 0)})</td></tr>`).join('')}</table></div>
+      <p class="nota">«Real» sale de la fórmula exacta (mulligan) y de 60.000 inicios. Con solo 50, el resultado baila varios puntos: por eso van los dos.</p>
+      <p><button class="pri" data-i="otra">Repartir otros 50</button><button data-i="manos">Jugar manos una a una</button></p>
+      <div class="puntos">${r.map((x, i) => `<button class="pt ${x.v}" data-m="${i}" aria-label="Inicio ${i + 1}: ${VAL[x.v][0]}">${i + 1}</button>`).join('')}</div><div id="una" aria-live="polite"><p class="nota">Toca un número para ver esa mano.</p></div>`;
+    d.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.i === 'otra') pinta();
+      if (b.dataset.i === 'manos') { sessionStorage.lista = L.map(x => `${x.n} ${x.nombre} ${x.k.replace(/-(?=[^-]*$)/, ' ')}`).join('\n'); location.hash = '#/mimazo/manos'; }
+      if (b.dataset.m) { const x = r[b.dataset.m]; d.querySelectorAll('.pt').forEach(q => q.toggleAttribute('aria-current', q === b)); d.querySelector('#una').innerHTML = `<p><b>Inicio ${+b.dataset.m + 1}: ${VAL[x.v][0]}</b>${x.mull ? `, tras ${x.mull} mulligan${x.mull > 1 ? 's' : ''}` : ''}. La última carta es el robo del turno 1.</p>${rejillaSuelta(x.mano.map(k => ({ k })), C)}`; }
+    };
+  };
+  pinta();
+}
+
 export async function guia(ruta) {
   const mia = ruta.startsWith('mia/'), z = await datos('data/mazos.json'), C = await datos('data/cartas.json');
   const g = mia ? mio.guias.find(x => x.id === ruta.slice(4)) : (await datos('guias/index.json')).find(x => x.slug === ruta);
   if (!g) throw new Error('Esa guía no existe.');
   const t = mia ? g.md : await datos(`guias/${encodeURIComponent(ruta)}.md`);
-  return { h: `<article class="guia"><h1>${esc(g.titulo)}</h1><p class="nota">${fecha(g.fecha)}${z[g.mazo] ? ` · <a href="#/mazo/${encodeURIComponent(g.mazo)}">Datos de ${esc(nombre(z, g.mazo))}</a>` : ''}</p>${mia ? `<p><a class="bot" href="#/guias/nueva?e=${encodeURIComponent(g.id)}">Editar</a><button id="baj">Descargar .md</button><button id="del">Borrar</button></p>` : ''}${g.lista ? rejilla(g.lista, C) + botones(g.lista) : ''}${t ? md(t) : '<p>Esta guía todavía no tiene texto. Entra en Editar para copiar el encargo o escribirla.</p>'}</article>`,
+  const K = await componer(t || '', g, C, z);
+  return { h: `<article class="guia"><h1>${esc(g.titulo)}</h1><p class="nota">${fecha(g.fecha)}${z[g.mazo] ? ` · <a href="#/mazo/${encodeURIComponent(g.mazo)}">Datos de ${esc(nombre(z, g.mazo))}</a>` : ''}</p>${mia ? `<p><a class="bot" href="#/guias/nueva?e=${encodeURIComponent(g.id)}">Editar</a><button id="baj">Descargar .md</button><button id="del">Borrar</button></p>` : ''}${g.lista && !(t || '').includes('{{lista}}') ? rejilla(g.lista, C) + botones(g.lista) : ''}${t ? K.h : '<p>Esta guía todavía no tiene texto. Entra en Editar para copiar el encargo o escribirla.</p>'}</article>`,
     al: v => {
+      K.con.forEach(f => f(v));
       if (!mia) return;
       v.querySelector('#baj').onclick = () => descargar(`${g.titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}.md`, `# ${g.titulo}\n\n${g.md}`, 'text/markdown');
       v.querySelector('#del').onclick = async () => { if (!confirm(`¿Borrar «${g.titulo}»? No se puede deshacer.`)) return; mio.guias = mio.guias.filter(x => x !== g); guardarMio(); await textos.quitar(`trans-${g.id}`).catch(() => {}); location.hash = '#/guias'; };

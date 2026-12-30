@@ -66,3 +66,33 @@ export function combo(lista, grupos, robos = 1, manos = 40000) {
   }
   return ok / manos;
 }
+
+/**
+ * Clasifica las 8 primeras cartas (mano y robo del turno 1) según los papeles de rol:
+ * clave (Básico que hay que bajar), doble (busca 2 claves), busca (1 carta), ultra (1 clave o el motor), motor (robo) y sigue (robo menor).
+ * 'mala' (brick): sin clave en el turno 1, o con ella pero sin nada para seguir.
+ * 'buena': dos claves y motor. 'justa': lo demás.
+ */
+export function valorar(claves, rol) {
+  const q = r => claves.reduce((s, k) => s + (rol[r]?.includes(k) ? 1 : 0), 0);
+  const c = q('clave'), d = q('doble'), b = q('busca'), u = q('ultra'), m = q('motor');
+  if (c + d + b + u === 0) return 'mala';
+  const sobran = b + u - (c + d ? 0 : 1);
+  if (!m && !q('sigue') && sobran < 1) return 'mala';
+  return m ? (c + 2 * d + b + u >= 2 ? 'buena' : 'justa') : u && c + 2 * d + b + u - 1 >= 2 ? 'buena' : 'justa';
+}
+
+/** Reparte `veces` inicios. Devuelve cada uno con su mano, robo, mulligans y valoración. */
+export function inicios(lista, rol, veces = 50) {
+  const a = lista.flatMap(c => Array(c.n).fill(c)), r = [];
+  if (!a.some(c => c.basico) || a.length < 8) return r;
+  for (let v = 0; v < veces; v++) {
+    let mull = 0;
+    for (;; mull++) {
+      for (let i = 0; i < 8; i++) { const j = i + Math.floor(Math.random() * (a.length - i)); [a[i], a[j]] = [a[j], a[i]]; }
+      if (a.slice(0, 7).some(c => c.basico)) break;
+    }
+    const mano = a.slice(0, 8).map(c => c.k); r.push({ mano, mull, v: valorar(mano, rol) });
+  }
+  return r;
+}

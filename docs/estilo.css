@@ -51,3 +51,8 @@ fieldset{border:1px solid var(--l);border-radius:8px;margin:16px 0;padding:8px 1
 .graf{width:100%;max-width:520px;height:auto}.graf text{fill:var(--t2);font-size:10px}
 .notas{white-space:pre-wrap}details.mio>summary{border-left:3px solid var(--a);padding-left:10px}h3 small{color:var(--t2);font-weight:400}
 @media(max-width:380px){nav a{font-size:.8rem}}
+figure[data-carta]{cursor:zoom-in}
+button.carta{all:unset;cursor:pointer;color:var(--a);text-decoration:underline dotted;text-underline-offset:3px}button.carta:focus-visible{outline:2px solid var(--a)}
+dialog.grande{border:0;background:var(--s);color:var(--t);border-radius:14px;padding:12px;max-width:min(92vw,400px);text-align:center}dialog.grande::backdrop{background:#000a}dialog.grande img{width:100%;aspect-ratio:63/88;display:block;border-radius:10px}dialog.grande p{margin:10px 0}dialog.grande button{margin:0}
+.puntos{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0;max-width:460px}.pt{margin:0;padding:0;min-height:34px;font-size:.8rem;border-color:var(--l);color:var(--t);border-radius:6px}.pt.buena{background:var(--b)}.pt.mala{border:2px solid var(--mal);color:var(--mal);font-weight:700}.pt[aria-current]{outline:2px solid var(--t);outline-offset:1px}
+.guia td:last-child:not(.num){min-width:9em}

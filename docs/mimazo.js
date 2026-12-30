@@ -82,7 +82,7 @@ async function analisis(zona, L, C, z, forzado) {
   zona.querySelector('#arq').onchange = e => analisis(zona, L, C, z, e.target.value);
 }
 
-function barajar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+export function barajar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 async function manos(zona, L, C) {
   if (!L.basicos) throw new Error('La lista no tiene ningún Pokémon Básico reconocido.');
@@ -113,7 +113,7 @@ async function manos(zona, L, C) {
   };
   nueva();
 }
-const rejillaSuelta = (l, C) => rejilla(l.map(x => `1 ${x.k}`).join(','), C).replace(/<figcaption>1<\/figcaption>/g, '');
+export const rejillaSuelta = (l, C) => rejilla(l.map(x => `1 ${x.k}`).join(','), C).replace(/<figcaption>1<\/figcaption>/g, '');
 
 function resto(L, veces = 40000) {
   const a = L.lista.flatMap((x, i) => Array(x.n).fill(i)), bas = L.lista.map(x => x.basico), c = L.lista.map(x => ({ q: Array(x.n + 1).fill(0), mano: 0, pre: 0 }));

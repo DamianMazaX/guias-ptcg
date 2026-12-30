@@ -1,9 +1,22 @@
-import { esc, datos, pc, fecha, suma, VENT, iconos, nombre, wr, seg, rejilla, exportar, botones, copiar, mio } from './comun.js';
+import { esc, datos, pc, fecha, suma, imagen, VENT, iconos, nombre, wr, seg, rejilla, exportar, botones, copiar, mio } from './comun.js';
 import { mimazo } from './mimazo.js';
 import { diario } from './diario.js';
 import { guias, guia } from './guias.js';
 const $v = document.getElementById('v');
-document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+document.addEventListener('error', e => {
+  const i = e.target; if (i.tagName !== 'IMG') return;
+  if (i.src.includes('_R_ES_')) i.src = i.src.replace('_R_ES_', '_R_EN_'); else i.remove();
+}, true);
+// Tocar una carta la abre en grande.
+const $g = document.createElement('dialog'); $g.className = 'grande'; document.body.append($g);
+$g.onclick = () => $g.close();
+async function ampliar(k) {
+  const c = (await datos('data/cartas.json'))[k], n = c?.es || c?.en || k;
+  $g.innerHTML = `<img src="${imagen(k, 'LG')}" alt="${esc(n)}"><p>${esc(n)}${c?.es && c.es !== c.en ? ` <small>${esc(c.en)}</small>` : ''}</p><button>Cerrar</button>`;
+  if (!$g.open) $g.showModal();
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-carta]'); if (c) ampliar(c.dataset.carta); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('figure[data-carta]')) { e.preventDefault(); ampliar(e.target.dataset.carta); } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.copiar) copiar(exportar(b.dataset.copiar, await datos('data/cartas.json')), b);

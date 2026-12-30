@@ -1,1 +1,33 @@
-[]
+[
+ {
+  "slug": "dragapult-blaziken",
+  "titulo": "Dragapult ex con Blaziken ex",
+  "resumen": "Cómo jugarlo, la lista óptima, 15 pairings y simulador de inicios",
+  "mazo": "dragapult-blaziken",
+  "fecha": "2026-12-30",
+  "lista": "4 TWM-128,4 TWM-129,2 TWM-130,2 DRI-40,1 DRI-41,2 JTG-24,2 TWM-95,1 TWM-39,1 DRI-10,1 POR-62,1 ASC-142,1 ASC-16,4 MEG-119,3 MEG-114,2 SCR-133,1 POR-76,1 PFL-87,4 MEG-131,4 TEF-144,4 POR-81,2 ASC-196,2 MEG-125,1 TWM-165,2 DRI-180,3 MEE-10,3 MEE-13,2 MEE-15",
+  "inicio": {
+   "clave": [
+    "TWM-128"
+   ],
+   "doble": [
+    "TEF-144"
+   ],
+   "busca": [
+    "POR-81"
+   ],
+   "ultra": [
+    "MEG-131"
+   ],
+   "motor": [
+    "MEG-119",
+    "POR-62",
+    "PFL-87",
+    "POR-76"
+   ],
+   "sigue": [
+    "TWM-129"
+   ]
+  }
+ }
+]

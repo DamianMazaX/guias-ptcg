@@ -12,11 +12,11 @@ export const wr = r => { const n = suma(r); if (!n) return '<span class="poco">â
 export const seg = (act, url, claves = Object.keys(VENT)) => `<div class="seg">${claves.map(k => `<a href="${url(k)}" ${k === act ? 'aria-current="true"' : ''}>${VENT[k]}</a>`).join('')}</div>`;
 export const partes = l => (l || '').split(',').filter(Boolean).map(x => { const i = x.indexOf(' '); return [Number(x.slice(0, i)), x.slice(i + 1)]; });
 
-export function imagen(k) {
+export function imagen(k, t = 'SM') { // en espaÃ±ol; si no existe, app.js pide la inglesa
   const i = k.lastIndexOf('-'), s = k.slice(0, i), n = k.slice(i + 1);
-  return `https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/${encodeURIComponent(s)}/${encodeURIComponent(s)}_${encodeURIComponent(n.padStart(3, '0'))}_R_EN_SM.png`;
+  return `https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/${encodeURIComponent(s)}/${encodeURIComponent(s)}_${encodeURIComponent(n.padStart(3, '0'))}_R_ES_${t}.png`;
 }
-export const rejilla = (l, C) => `<div class="cartas">${partes(l).map(([n, k]) => `<figure title="${esc(C[k]?.es || C[k]?.en || k)}"><span>${esc(C[k]?.es || C[k]?.en || k)}</span><img src="${imagen(k)}" alt="${esc(C[k]?.en || k)}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('')}</div>`;
+export const rejilla = (l, C) => `<div class="cartas">${partes(l).map(([n, k]) => `<figure data-carta="${esc(k)}" tabindex="0" role="button" title="${esc(C[k]?.es || C[k]?.en || k)}"><span>${esc(C[k]?.es || C[k]?.en || k)}</span><img src="${imagen(k)}" alt="${esc(C[k]?.es || C[k]?.en || k)}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('')}</div>`;
 export function exportar(l, C) {
   const g = { P: [], T: [], E: [] };
   for (const [n, k] of partes(l)) { const i = k.lastIndexOf('-'); (g[C[k]?.c] || g.T).push([n, `${n} ${C[k]?.en || ''} ${k.slice(0, i)} ${k.slice(i + 1)}`]); }

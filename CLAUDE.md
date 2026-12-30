@@ -20,7 +20,9 @@ Espacio para analizar mazos competitivos de **Pokémon TCG (físico / PTCG Live,
 4. Elegir lista: partir del núcleo y justificar cada hueco flexible con datos, con el meta actual y con lo que dicen los vídeos. Si una fuente y los datos se contradicen, decirlo.
 5. Comprobar: 60 cartas, máximo 4 copias por nombre, 1 AS TÁCTICO, legalidad en Estándar (`carta`), `prob` y `comparar`.
 6. Escribir `docs/guias/<slug>.md` y añadirla a `docs/guias/index.json`: `{slug, titulo, resumen, mazo, fecha, lista}` (`lista` en formato `"4 TWM-128,3 TWM-129"`, `mazo` = id de `mazos.json`).
-   Secciones: Plan de juego · Por qué esta lista · Mano inicial y primeros turnos · Enfrentamientos (los 8-10 mazos más jugados) · Alternativas y cambios según meta · Errores frecuentes · Fuentes.
+   Secciones (orden pedido por el usuario): Cómo jugarlo · La lista óptima · Manos iniciales, mulligan y bricks · Mejores y peores enfrentamientos · Qué hacer en cada pairing · Errores frecuentes · Nota final (meta y dificultad) · Fuentes.
+   Bloques propios, solos en su línea: `{{lista}}`, `{{inicios}}` (50 inicios con mulligan y brick; necesita `inicio` en index.json: papeles clave/doble/busca/ultra/motor/sigue, ver `valorar` en prob.js), `{{cruces}}` (datos vivos) y `{{cartas TWM-130 JTG-24}}`. En el texto, `[[TWM-130]]` pone el nombre en español y abre la imagen. Modelo: `docs/guias/dragapult-blaziken.md`.
+   Verificar cada cuenta de daño con los textos de las cartas. Los enlaces de partidas de YouTube se leen abriendo la transcripción en el navegador.
 
 ## Rigor
 - Leer el texto de una carta con `carta` antes de afirmar qué hace; no fiarse de la memoria.

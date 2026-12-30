@@ -1,5 +1,5 @@
 // Red primero; si no hay cobertura (típico en un pabellón), se usa lo último visto.
-const N = 'mesa-2';
+const N = 'mesa-3';
 self.addEventListener('install', e => { e.waitUntil(caches.open(N).then(c => c.addAll(['./', 'app.js', 'comun.js', 'mimazo.js', 'analisis.js', 'diario.js', 'live.js', 'guias.js', 'prob.js', 'estilo.css', 'data/meta.json', 'data/mazos.json', 'data/torneos.json', 'data/cartas.json', 'data/nucleos.json', 'data/textos.json', 'guias/index.json']))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
