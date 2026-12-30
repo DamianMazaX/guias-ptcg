@@ -1,0 +1,5 @@
+# Transcripciones de vídeos de otras personas y borradores: solo en local
+transcripciones/
+listas/
+.claude/
+*.zip
