@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/test-prob.mjs && node scripts/test-live.mjs && node scripts/test-azar.mjs && node scripts/test-lineas.mjs
+      - run: node scripts/test-prob.mjs && node scripts/test-live.mjs && node scripts/test-azar.mjs && node scripts/test-lineas.mjs && node scripts/test-partida.mjs
       - name: Descargar torneos nuevos
         if: github.event_name != 'push'
         run: |

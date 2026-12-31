@@ -138,7 +138,7 @@ export function salidasPorDefecto(lista, C, T) {
   for (const { k } of lista) {
     const c = C[k], t = texto(k); if (!c) continue;
     if (c.c === 'P' && c.s === 'Basic' && /cuando juegas este Pokémon de tu mano a tu Banca[^·]*(Busca en tu baraja (hasta )?\d cartas?|roba \d)/i.test(t)) s[k] = { objeto: false, incolora: !!c.y };
-    if (c.c === 'T' && ['Item', 'Supporter'].includes(c.t) && !/solo si (alguno|a tu rival)/i.test(t) && (/\broba(s|r)? (hasta )?\d+ cartas/i.test(t) || /Busca en tu baraja (hasta )?\d cartas?\b(?! de Energía)/i.test(t) || /Busca en tu baraja 1 Pokémon Básico, 1/i.test(t))) s[k] = { objeto: c.t === 'Item', incolora: false };
+    if (c.c === 'T' && ['Item', 'Supporter'].includes(c.t) && !/solo si (alguno|a tu rival)/i.test(t) && !/descártalas|para hacerlo evolucionar/i.test(t) && (/\broba(s|r)? (hasta )?\d+ cartas|\broba cartas hasta que tengas/i.test(t) || /Busca en tu baraja (hasta )?\d cartas?\b(?! de (Energía|Estadio))/i.test(t) || /Busca en tu baraja 1 Pokémon Básico, 1/i.test(t))) s[k] = { objeto: c.t === 'Item', incolora: false };
   }
   // Un buscador de cualquier Pokémon es salida si encuentra a uno de esos Básicos.
   const p = Object.keys(s).filter(k => C[k].c === 'P');

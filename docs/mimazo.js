@@ -1,6 +1,7 @@
 import { esc, datos, pc, fecha, suma, nombre, wr, iconos, rejilla, exportar, botones, opciones, mio, guardarMio, nuevoId, hoy, slugDe } from './comun.js';
 import { leerLista, mulligan, ver, algunaPremiada, combo, EFECTOS, sirve, disrupcion, salidasPorDefecto, comoSalida } from './prob.js';
 import { aMapa, identificar, analizar, canon } from './analisis.js';
+import { papeles, arranque } from './partida.js';
 
 const SUB = { '': 'Análisis', manos: 'Manos iniciales', prob: 'Probabilidad' };
 const cadena = o => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(',');
@@ -68,6 +69,7 @@ async function analisis(zona, L, C, z, forzado) {
   zona.innerHTML = `
     <label for="arq">Mazo reconocido (parecido con la lista media)</label><select id="arq">${cand.map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(nombre(z, c.id))} (${pc(c.s, 0)})</option>`).join('')}</select>
     ${cand[0].s < 0.35 ? '<p class="mal">Ningún mazo de la base de datos se parece de verdad a esta lista. Toma lo que sigue como orientación.</p>' : ''}
+    <div id="arr"></div>
     <h2>Resultados de listas como la tuya</h2><p class="nota">Partidas online jugadas de los últimos 30 días, mirrors incluidos. Las listas de presenciales cuentan para el núcleo, pero no traen resultados.</p>
     <div class="tabla"><table><tr><th>Coincidencia</th><th class="num">Listas</th><th class="num">Victorias</th><th class="num">Partidas</th></tr>
       ${g('Idéntica (60 de 60)', A.igual.n, A.igual.r)}${g('Casi igual (56 o más)', A.casi.n, A.casi.r)}${g('Mismo núcleo (51 o más)', A.parecida.n, A.parecida.r)}${g(`Todo ${esc(nombre(z, id))}`, A.listas, A.total)}</table></div>
@@ -79,7 +81,25 @@ async function analisis(zona, L, C, z, forzado) {
     ${cr.length > 3 ? `<h2>Enfrentamientos del mazo</h2><div class="dos"><div><h3>Mejores</h3><ul>${cruce(cr.slice(0, 4))}</ul></div><div><h3>Peores</h3><ul>${cruce(cr.slice(-4).reverse())}</ul></div></div>` : ''}
     <p><a href="#/mazo/${encodeURIComponent(id)}?v=online30">Ficha completa de ${esc(nombre(z, id))}</a></p>
     <h2>Listas más parecidas</h2>${A.cercanas.map(x => `<details><summary>${x.o} cartas en común${suma(x.r) ? ` · ${x.r.join('-')}` : ''}<small>${x.p}.º de ${x.t[2]} en ${esc(x.t[3])}, ${fecha(x.t[4])}</small></summary>${rejilla(cadena(x.m), C)}${botones(cadena(x.m))}</details>`).join('')}`;
+  zona.querySelector('#arr').replaceWith(panelArranque(L, C, T));
   zona.querySelector('#arq').onchange = e => analisis(zona, L, C, z, e.target.value);
+}
+
+/** Reparte 10.000 manos de la lista cada vez que se pulsa. Devuelve un nodo. */
+function panelArranque(L, C, T) {
+  const d = document.createElement('section'), p = papeles(L.lista, C, T), tiradas = [], x1 = x => pc(x, 1);
+  const cartas = v => L.lista.filter(x => p[x.k] === v).map(x => `${x.n} ${esc(x.es || x.nombre)}`).join(', ') || 'ninguna';
+  const tira = () => {
+    if (!L.basicos || L.total < 20) { d.innerHTML = '<h2>Cómo arranca tu lista</h2><p class="mal">Hacen falta al menos 20 cartas y un Pokémon Básico para repartir manos.</p>'; return; }
+    const r = arranque(L.lista, p), n = r.n; tiradas.unshift(`${x1(r.conMull / n)} y ${x1(r.rota / n)}`); tiradas.length = Math.min(tiradas.length, 5);
+    d.innerHTML = `<h2>Cómo arranca tu lista</h2><p class="nota">${n.toLocaleString('es')} manos barajadas ahora mismo con tus ${L.total} cartas: 7 iniciales, mulligan si no hay Básico, 6 premios y el robo del turno 1.</p>
+      <div class="tabla"><table><tr><th></th><th class="num">Veces</th><th class="num">Parte</th></tr>${[['Al menos un mulligan', r.conMull], ['Dos o más mulligans', r.dosMull], ['Mano rota: nada que robe ni busque', r.rota], ['Mano justa: buscas, pero no rehaces la mano', r.justa], ['Mano buena: tienes robo o un Partidario clave', r.buena]].map(([t, q]) => `<tr><td>${t}</td><td class="num">${q.toLocaleString('es')}</td><td class="num">${x1(q / n)}</td></tr>`).join('')}</table></div>
+      <p><button data-otra>Repartir otras ${n.toLocaleString('es')}</button> <small>Mulligan exacto por fórmula: ${L.total === 60 ? x1(mulligan(L.basicos)) : 'hacen falta 60 cartas'}</small></p>
+      ${tiradas.length > 1 ? `<p class="nota">Últimas tiradas (mulligan y mano rota): ${tiradas.join(' · ')}</p>` : ''}
+      <details><summary><b>Una mano rota de esta tirada y qué cuenta</b></summary>${r.ejemplo ? rejillaSuelta(r.ejemplo.map(k => ({ k })), C) : '<p>No ha salido ninguna.</p>'}<p class="nota">Robo: ${cartas('motor')}.<br>Búsqueda: ${cartas('busca')}.<br>No mira si las piezas encajan entre sí, solo si puedes seguir jugando.</p></details>`;
+  };
+  d.onclick = e => { if (e.target.closest('[data-otra]')) tira(); };
+  tira(); return d;
 }
 
 export function barajar(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -156,9 +176,11 @@ function resto(L, veces = 40000) {
   return `<div class="tabla"><table><tr><th>Carta</th><th class="num">Mano</th><th class="num">Premio</th><th>Copias en el mazo</th></tr>${L.lista.map((x, i) => `<tr><td>${x.n} ${esc(x.es || x.nombre)}</td><td class="num">${pc(c[i].mano / veces, 0)}</td><td class="num">${pc(c[i].pre / veces, 0)}</td><td>${c[i].q.map((n, k) => [k, n / veces]).filter(y => y[1] >= 0.005).reverse().slice(0, 4).map(([k, p]) => `${k}: ${pc(p, 0)}`).join(' · ')}</td></tr>`).join('')}</table></div>`;
 }
 
-async function prob(zona, L) {
+async function prob(zona, L, C) {
+  const T = await datos('data/textos.json');
   const ops = L.lista.map(x => `<option value="${esc(x.k)}">${esc(x.es || x.nombre)}</option>`).join('');
   zona.innerHTML = `<div class="kpi"><div><strong>${pc(mulligan(L.basicos))}</strong>mulligan</div><div><strong>${L.basicos}</strong>Pokémon Básicos</div></div>
+    <div id="arr"></div>
     <h2>Ver juntas varias cartas</h2>
     <label for="c1">Carta A</label><select id="c1">${ops}</select><label for="c2">y carta B</label><select id="c2"><option value="">(ninguna)</option>${ops}</select><label for="c3">y carta C</label><select id="c3"><option value="">(ninguna)</option>${ops}</select>
     <label for="ro">Robos después de la mano inicial</label><input id="ro" type="number" min="0" max="20" value="1" inputmode="numeric">
@@ -167,6 +189,7 @@ async function prob(zona, L) {
     <div class="tabla"><table><tr><th>Carta</th><th class="num">Mano</th><th class="num">Turno 1</th><th class="num">Turno 2</th><th class="num">Premio</th></tr>
     ${L.lista.map(x => `<tr><td>${x.n} ${esc(x.es || x.nombre)}</td>${[0, 1, 2].map(r => `<td class="num">${pc(ver(x.n, L.basicos, x.basico, r), 0)}</td>`).join('')}<td class="num">${pc(algunaPremiada(x.n), 0)}</td></tr>`).join('')}</table></div>`;
   const $ = s => zona.querySelector(s);
+  $('#arr').replaceWith(panelArranque(L, C, T));
   $('#co').onclick = () => {
     const g = ['#c1', '#c2', '#c3'].map(i => $(i).value).filter(Boolean).map(k => [k]);
     $('#cr').textContent = L.total === 60 ? pc(combo(L.lista, g, Math.min(20, Math.max(0, Number($('#ro').value) || 0)))) : 'Necesito 60 cartas';
