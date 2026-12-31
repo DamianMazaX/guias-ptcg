@@ -165,7 +165,7 @@ Austin lo ponía en 60 %. Los datos actuales no llegan.
 {{cartas MEG-56 TEF-129 PFL-85 TWM-39}}
 
 - Pega según las cartas que tenga en la mano. Juez y Sello bajan su daño de golpe.
-- Abra tiene 40 PS y Kadabra 80: un Descenso de Dragapult puede sacar varios premios.
+- Abra tiene 40 PS y Kadabra 80: un Picado Fantasma de Dragapult puede sacar varios premios.
 - [[PFL-85]] frena tus contadores en Banca y la lleva el 90 %. Guarda tus Estadios y a Chi-Yu para quitarla.
 - La Torre apaga a Dudunsparce.
 

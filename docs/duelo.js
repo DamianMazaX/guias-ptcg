@@ -4,10 +4,17 @@ import { leerLista, disrupcion, salidasPorDefecto, EFECTOS } from './prob.js';
 import { aMapa, identificar } from './analisis.js';
 import { tasa, serie, torneo } from './azar.js';
 import { golpes } from './lineas.js';
-import { papeles, baraja, arranque, juega, pesoDe } from './partida.js';
+import { preparaMazo, juegaPartida } from './motor.js';
 import { rejillaSuelta } from './mimazo.js';
 
-const leeCorta = (l, C) => l.split(',').map(s => { const [n, k] = s.split(' '); return { n: Number(n), k, basico: C[k]?.c === 'P' && C[k].s === 'Basic' }; });
+/** Una partida del motor contada turno a turno. n: nombres de los dos mazos, ya escapados. */
+function relato(x, n) {
+  const g = new Map(); for (const l of x.log) { if (!g.has(l.t)) g.set(l.t, []); g.get(l.t).push(l); }
+  return [...g].map(([t, l]) => {
+    const j = t % 2 ? x.primero : 1 - x.primero;
+    return `<section class="turno t${t ? j : 2}"><h4>${t ? `Turno ${t} · ${n[j]}` : 'Preparación'}</h4><ul>${l.map(y => `<li${/^KO a/.test(y.x) ? ' class="ko"' : /^ataca con/.test(y.x) ? ' class="at"' : ''}>${!t || y.i !== j ? `<b>${n[y.i]}</b> ` : ''}${esc(y.x)}</li>`).join('')}</ul></section>`;
+  }).join('');
+}
 
 /** Líneas para ganar con el mazo a al mazo b. Texto escrito a mano (scripts/planes.mjs); los KO se calculan. */
 function lineas(a, b, P, F, C, z) {
@@ -69,42 +76,51 @@ export async function duelo() {
       const nn = r ? suma(r) : 0, fila = (n, f) => `<tr><td>${n}</td>${S.map(x => `<td class="num">${f(x)}</td>`).join('')}</tr>`;
       const campo = M.ventanas.online14.mazos.filter(m => !['other', 'otros'].includes(m.id)).slice(0, 40).map(m => ({ n: m.n, t: m.id === a.id ? { fijo: 0.5 } : tasa(cr[m.id], gl(a.id), gl(m.id)) }));
       if (D.some(d => !d.L.basicos || d.L.total < 20)) { $('#sal').innerHTML = '<p class="mal">Para simular, cada lista necesita al menos 20 cartas y un Pokémon Básico.</p>'; return; }
-      // Manos rotas de las listas típicas de cada mazo: las partidas reales ya las llevan dentro.
-      const ref = await Promise.all(D.map(async d => {
-        const m = d.id && (await datos(`data/m/${encodeURIComponent(d.id)}.json`)).listas, l = m && ['online14', 'online30', 'online7', 'presencial'].map(k => m[k]).find(x => x?.length);
-        const ls = l ? l.map(x => leeCorta(x.l, C)) : [d.L.lista]; return ls.reduce((q, x) => q + arranque(x, papeles(x, C, T), 3000).rota / 3000, 0) / ls.length;
-      }));
-      const p0 = s.media / 1000, B = D.map(d => baraja(d.L.lista, papeles(d.L.lista, C, T))), tiradas = [];
+      const [J, V] = await Promise.all([datos('data/juego.json'), datos('data/motor.json')]);
+      const B = D.map(d => preparaMazo(d.L.lista, J, C, T));
+      if (B.some(x => !x.defs.some(c => c.c === 'P' && !c.s))) { $('#sal').innerHTML = '<p class="mal">El simulador todavía no conoce los Pokémon Básicos de una de las listas.</p>'; return; }
+      const p0 = s.media / 1000;
       const na = esc(nombre(z, a.id) || 'Mazo 1'), nb = esc(nombre(z, b.id) || 'Mazo 2');
       $('#sal').innerHTML = `<h2>Partidas simuladas</h2><div id="par"></div>
-        <label for="np">Partidas por tirada</label><select id="np">${opciones({ 100: '100', 1000: '1.000', 10000: '10.000' }, 1000)}</select>
-        <label for="pr">Cuánto pesa una mano rota</label><select id="pr">${opciones({ 0: 'Nada', 25: 'Normal: quita 25 puntos', 40: 'Mucho: quita 40 puntos' }, 25)}</select>
+        <label for="np">Partidas por tirada</label><select id="np">${opciones({ 50: '50', 200: '200', 1000: '1.000', 5000: '5.000' }, 200)}</select>
         <p><button class="pri" id="otra">Simular otra vez</button></p>
-        <h2>De dónde sale el favorito</h2>
-        <p>${espejo ? 'Es el mismo mazo: se cuenta como 50 %.' : nn >= 30 ? `Sale de ${nn} partidas reales entre estos dos mazos.` : nn ? `Solo hay ${nn} partidas reales entre ellos, así que pesa sobre todo cómo rinde cada mazo en general.` : 'No hay partidas reales entre ellos: es una estimación por cómo rinde cada mazo en general.'} ${espejo ? '' : `Con listas típicas, el mazo 1 gana el ${pc(p0, 0)}; con los datos que hay, el valor real estaría entre ${pc(s.bajo, 0)} y ${pc(s.alto, 0)}.`}</p>
+        <h2>Qué dicen los torneos reales</h2>
+        <div class="marcador"><div><strong>${pc(p0, 0)}</strong>${na}</div><div><strong>${pc(1 - p0, 0)}</strong>${nb}</div></div><div class="barra"><i style="width:${100 * p0}%"></i></div>
+        <p>${espejo ? 'Es el mismo mazo: se cuenta como 50 %.' : nn >= 30 ? `Sale de ${nn} partidas reales entre estos dos mazos.` : nn ? `Solo hay ${nn} partidas reales entre ellos, así que pesa sobre todo cómo rinde cada mazo en general.` : 'No hay partidas reales entre ellos: es una estimación por cómo rinde cada mazo en general.'} ${espejo ? '' : `Con los datos que hay, el valor real del mazo 1 estaría entre ${pc(s.bajo, 0)} y ${pc(s.alto, 0)}.`}</p>
         <h2>Aguante de cada lista</h2><div class="tabla"><table><tr><th></th><th class="num">Mazo 1</th><th class="num">Mazo 2</th></tr>${fila('Tiene cómo rehacer la mano', x => pc(x.d.nada, 0))}${fila('Lo mismo tras un Juez', x => pc(x.d.juez, 0))}</table></div>
         <h2>Un torneo con el mazo 1</h2><label for="rd">Rondas</label><select id="rd">${opciones(Object.fromEntries([4, 5, 6, 7, 8, 9].map(x => [x, x])), 6)}</select><div id="to"></div>
         <h2>Líneas para ganar</h2><div class="seg" id="lado"><button data-l="0" aria-pressed="true">Con ${esc(nombre(z, a.id) || 'mazo 1')}</button><button data-l="1" aria-pressed="false">Con ${esc(nombre(z, b.id) || 'mazo 2')}</button></div><div id="lin"></div>
-        <p class="nota">El plan está escrito leyendo las cartas y las listas más jugadas; no sale de las partidas simuladas. Los KO se calculan con PS, daño y debilidad, sin contar curas, Herramientas ni Estadios.</p>
-        <p class="nota">En cada partida se barajan de verdad las dos listas: mulligans, cartas extra para el rival, 6 premios y robo del turno 1. Los turnos siguientes no se juegan carta a carta: el ganador se sortea con los resultados reales del cruce, corregidos por las manos rotas. Lo que pesa una mano rota es una suposición mía, por eso puedes cambiarlo. Para probar jugadas, usa «Jugar a mano».</p>`;
-      const VAL = { rota: 'mano rota', justa: 'mano justa', buena: 'mano buena' };
-      const marca = (r, n) => { const q = x => `<td class="num">${pc(x / r.n, 1)}</td>`, g = (x, y) => `<td class="num">${y ? pc(x / y, 0) : '–'}</td>`, ga = Math.round(r.a);
-        return `<div class="marcador"><div><strong>${ga.toLocaleString('es')}</strong>${na}</div><div><strong>${(r.n - ga).toLocaleString('es')}</strong>${nb}</div></div><div class="barra"><i style="width:${100 * ga / r.n}%"></i></div>
-          <p class="nota">${r.n.toLocaleString('es')} de ${n.toLocaleString('es')} partidas.</p><div class="tabla"><table><tr><th></th><th class="num">Mazo 1</th><th class="num">Mazo 2</th></tr>
-          <tr><td>Hizo mulligan</td>${q(r.ma)}${q(r.mb)}</tr><tr><td>Mano rota</td>${q(r.ra)}${q(r.rb)}</tr><tr><td>Mano rota en listas típicas</td><td class="num">${pc(ref[0], 1)}</td><td class="num">${pc(ref[1], 1)}</td></tr><tr><td>Gana con la mano rota</td>${g(r.ga, r.ra)}${g(r.gb, r.rb)}</tr></table></div>`; };
-      let turno = 0;
+        <p class="nota">El plan está escrito leyendo las cartas y las listas más jugadas; no sale de las partidas jugadas arriba. Los KO se calculan con PS, daño y debilidad, sin contar curas, Herramientas ni Estadios.</p>
+        <h2>Hasta dónde fiarse de la simulación</h2>
+        <p>Cada partida se juega entera: mulligans, premios, robos, evoluciones, habilidades, Entrenadores, Energías, ataques, daño y KO, hasta que alguien gana. Los dos mazos los lleva un jugador automático que sigue reglas sencillas y mira solo su turno, así que juega peor que una persona, sobre todo con mazos de muchas decisiones.</p>
+        <p>Lo he comparado con ${V.cruces} cruces reales de 100 o más partidas: se desvía ${String(V.error).replace('.', ',')} puntos de media, y en los cruces con un favorito claro acierta quién es el ${V.acierta} % de las veces. Para saber quién es favorito, fíate de los torneos; esto sirve para ver cómo se desarrollan las partidas y qué se atasca.</p>`;
+      const n2 = [na, nb], pct = (x, y) => `<td class="num">${y ? pc(x / y, 0) : '–'}</td>`, FIN = { premios: 'por premios', 'sin Pokémon': 'dejando al rival sin Pokémon', 'sin cartas': 'porque el rival se quedó sin baraja', tiempo: 'por límite de turnos' };
+      const sesgo = D.map((d, i) => { const x = V.mazos[d.id]; return Math.abs(x) >= 10 ? `<p class="nota">Ojo: el jugador automático lleva ${n2[i]} ${x < 0 ? 'peor' : 'mejor'} de lo normal. En la comparación le salen unos ${Math.round(Math.abs(x))} puntos ${x < 0 ? 'menos' : 'más'} que en los torneos.</p>` : ''; }).join('');
+      const falta = [...new Set(B.flatMap(x => x.sin))].map(k => esc(C[k]?.es || C[k]?.en || k));
+      const marca = (r, n) => `<div class="marcador"><div><strong>${r.g[0].toLocaleString('es')}</strong>${na}</div><div><strong>${r.g[1].toLocaleString('es')}</strong>${nb}</div></div><div class="barra"><i style="width:${100 * r.g[0] / r.n}%"></i></div>
+          <p class="nota">${r.n.toLocaleString('es')} de ${n.toLocaleString('es')} partidas jugadas. Duran ${(r.turnos / r.n).toFixed(1).replace('.', ',')} turnos de media, contando los de los dos.</p>
+          <div class="tabla"><table><tr><th></th><th class="num">Mazo 1</th><th class="num">Mazo 2</th></tr>
+          <tr><td>Hizo mulligan</td>${[0, 1].map(i => pct(r.mu[i], r.n)).join('')}</tr><tr><td>Gana saliendo primero</td>${[0, 1].map(i => pct(r.gp[i], r.p[i])).join('')}</tr><tr><td>Gana saliendo segundo</td>${[0, 1].map(i => pct(r.g[i] - r.gp[i], r.n - r.p[i])).join('')}</tr>
+          <tr><td>Premios por partida</td>${[0, 1].map(i => `<td class="num">${(r.pr[i] / r.n).toFixed(1).replace('.', ',')}</td>`).join('')}</tr></table></div>`;
+      let turno = 0; const tiradas = [];
       const simula = async () => {
-        const yo = ++turno, caja = $('#par'), n = Number($('#np').value), par = { p: p0, refA: ref[0], refB: ref[1], peso: pesoDe(Number($('#pr').value)) }; let r, ms = 0;
-        for (let h = 0; h < n; h += n / 20) { const t0 = performance.now(); r = juega(B[0], B[1], par, n / 20, r); ms += performance.now() - t0; if (yo !== turno || !caja.isConnected) return; caja.innerHTML = marca(r, n); await new Promise(q => setTimeout(q)); }
+        const yo = ++turno, caja = $('#par'), n = Number($('#np').value), r = { n: 0, g: [0, 0], gp: [0, 0], p: [0, 0], mu: [0, 0], pr: [0, 0], turnos: 0, ver: [] }; let ultimo = 0;
+        while (r.n < n) {
+          const t0 = performance.now();
+          while (r.n < n && performance.now() - t0 < 60) {
+            const x = juegaPartida(B[0], B[1], { primero: r.n % 2, conLog: r.ver.length < 10 }); r.n++; r.turnos += x.turnos; r.p[x.primero]++; if (x.log) r.ver.push(x);
+            if (x.gana >= 0) { r.g[x.gana]++; if (x.gana === x.primero) r.gp[x.gana]++; } [0, 1].forEach(i => { r.mu[i] += x.mu[i] > 0; r.pr[i] += x.premios[i]; });
+          }
+          if (yo !== turno || !caja.isConnected) return; if (performance.now() - ultimo > 200) { caja.innerHTML = marca(r, n); ultimo = performance.now(); } await new Promise(q => setTimeout(q));
+        }
         if (yo !== turno || !caja.isConnected) return;
-        tiradas.unshift(`${r.a.toLocaleString('es')} de ${n.toLocaleString('es')}`); tiradas.length = Math.min(tiradas.length, 6);
-        const mano = l => rejillaSuelta(l.map(k => ({ k })), C);
-        caja.innerHTML = `${marca(r, n)}<p class="nota">Repartidas en ${ms < 1 ? 'menos de 1' : Math.round(ms)} ms: barajar es muy rápido para el móvil.${tiradas.length > 1 ? ` Victorias del mazo 1 en las últimas tiradas: ${tiradas.join(' · ')}.` : ''}</p>
-          <details><summary><b>Ver las 12 primeras partidas</b><small>Manos y premios que han salido</small></summary>${r.muestra.map((x, i) => `<details><summary>${i + 1}. Gana ${x.gana ? na : nb}<small>${na}: ${VAL[x.va]}${x.ma ? `, ${x.ma} mulligan${x.ma > 1 ? 's' : ''}` : ''} · ${nb}: ${VAL[x.vb]}${x.mb ? `, ${x.mb} mulligan${x.mb > 1 ? 's' : ''}` : ''}</small></summary><template>${esc(String(i))}</template></details>`).join('')}</details>`;
-        // Las imágenes de cada partida se cargan solo al abrirla.
-        caja.querySelectorAll('details details').forEach((d, i) => { d.ontoggle = () => { if (!d.open || !d.querySelector('template')) return; const x = r.muestra[i]; d.querySelector('template').outerHTML = `<h3>${na}: mano y robo</h3>${mano(x.a)}<h3>Premios</h3>${mano(x.pa)}<h3>${nb}: mano y robo</h3>${mano(x.b)}<h3>Premios</h3>${mano(x.pb)}`; }; });
+        tiradas.unshift(`${r.g[0].toLocaleString('es')} de ${n.toLocaleString('es')}`); tiradas.length = Math.min(tiradas.length, 6);
+        caja.innerHTML = `${marca(r, n)}${sesgo}${falta.length ? `<p class="nota">Cartas que el simulador lleva pero cuyo efecto no aplica: ${falta.join(', ')}.</p>` : ''}${tiradas.length > 1 ? `<p class="nota">Victorias del mazo 1 en las últimas tiradas: ${tiradas.join(' · ')}.</p>` : ''}
+          <h3>Ver partidas turno a turno</h3>${r.ver.map((x, i) => `<details><summary>${i + 1}. Gana ${x.gana < 0 ? 'nadie' : n2[x.gana]} ${x.premios[0]}–${x.premios[1]}<small>${x.gana < 0 ? 'Empate' : `Gana ${FIN[x.motivo]}`} en el turno ${x.turnos} · sale primero ${n2[x.primero]}</small></summary><template></template></details>`).join('')}`;
+        // El relato y las imágenes se pintan solo al abrir la partida.
+        caja.querySelectorAll('details').forEach((d, i) => { d.ontoggle = () => { const t = d.querySelector('template'); if (!d.open || !t) return; const x = r.ver[i]; t.outerHTML = `${[0, 1].map(j => `<h4>Mano inicial de ${n2[j]}${x.mu[j] ? `, tras ${x.mu[j]} mulligan${x.mu[j] > 1 ? 's' : ''}` : ''}</h4>${rejillaSuelta(x.ini[j].map(k => ({ k })), C)}`).join('')}${relato(x, n2)}`; }; });
       };
-      $('#otra').onclick = $('#np').onchange = $('#pr').onchange = simula;
+      $('#otra').onclick = $('#np').onchange = simula;
       const pinta = () => { const n = Number($('#rd').value), d = torneo(campo, n); $('#to').innerHTML = `<p class="nota">5.000 torneos simulados contra el metajuego online de 14 días.</p><div class="tabla"><table><tr><th>Resultado</th><th class="num">Veces</th></tr>${d.map((x, i) => [x, i]).reverse().filter(([x]) => x >= 0.005).map(([x, i]) => `<tr><td>${i}-${n - i}</td><td class="num">${pc(x, 0)}</td></tr>`).join('')}</table></div>`; };
       $('#rd').onchange = pinta; pinta(); simula();
       const P = await datos('data/planes.json'), I = await datos('guias/index.json');

@@ -1,0 +1,351 @@
+{
+ "dragapult": {
+  "plan": "Paciencia: que ataque él primero o que no pueda responder",
+  "sale": "Segundo",
+  "cartas": [
+   "TWM-130",
+   "ASC-16",
+   "TWM-95",
+   "POR-71"
+  ],
+  "haz": [
+   "Budew y Martillo a la energía que lo amenaza",
+   "Los dos Munkidori con Oscura",
+   "Sello y Martillo tras su primer KO"
+  ],
+  "evita": [
+   "Atacar primero contra una mesa hecha",
+   "Dejar 30 de daño sueltos en su mesa",
+   "Bajar pronto a Fezandipiti"
+  ]
+ },
+ "basic-box": {
+  "plan": "Tres Picados si llegas a 5 premios; si no, Banca de uno",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-104",
+   "JTG-56",
+   "SCR-131",
+   "POR-62"
+  ],
+  "haz": [
+   "Martillo a Kangaskhan con una sola energía",
+   "Acaba con un Pokémon en Banca: Clefairy se queda en 280",
+   "Guarda un Estadio para la Caverna"
+  ],
+  "evita": [
+   "Bajar a Meowth si vas al plan de Banca corta",
+   "Retirarte a Budew sin motivo"
+  ]
+ },
+ "mega-excadrill": {
+  "plan": "Tres Picados desde que esté a 5 premios",
+  "sale": "Primero",
+  "cartas": [
+   "PBL-65",
+   "TEF-114",
+   "MEG-127",
+   "POR-84"
+  ],
+  "haz": [
+   "Ruinas en cuanto la veas",
+   "20 de daño en cada Metang si tienes Munkidori; 40 si no",
+   "Nanci para el segundo o tercer Dragapult"
+  ],
+  "evita": [
+   "Budew si ya tiene la mesa hecha",
+   "Gastar Martillos cuando le sobran energías"
+  ]
+ },
+ "ns-zoroark": {
+  "plan": "Déjale un Zoroark sin energías y golpéalo",
+  "sale": "Segundo contra las listas con Tomo",
+  "cartas": [
+   "JTG-98",
+   "CRI-83",
+   "POR-71",
+   "ASC-16"
+  ],
+  "haz": [
+   "Budew varios turnos: le quita el Tomo",
+   "Martillos y Sello en el mismo turno",
+   "Guarda las Ruinas para Munkidori o para su Castillo"
+  ],
+  "evita": [
+   "Hacerle sitio en Banca sin ganar la carrera de premios",
+   "Poner Ruinas contra Zorua: no le afectan"
+  ]
+ },
+ "slowking": {
+  "plan": "Budew siempre y dos Dragapult antes de atacar",
+  "sale": "Primero",
+  "cartas": [
+   "SCR-58",
+   "SFA-47",
+   "SFA-54",
+   "ASC-16"
+  ],
+  "haz": [
+   "Cuatro Dreepy en mesa",
+   "Sello y Martillo si Kyurem ya te golpeó",
+   "Quita la Academia el turno en que le bajas la mano"
+  ],
+  "evita": [
+   "Atacar con un solo Dragapult en mesa"
+  ]
+ },
+ "ogerpon-meganium-hydrapple": {
+  "plan": "Aguanta, carga Drakloak y encadena Órdenes",
+  "sale": "Primero",
+  "cartas": [
+   "SCR-14",
+   "TWM-25",
+   "MEG-10",
+   "MEG-117"
+  ],
+  "haz": [
+   "KO a Meganium y Ruinas en el mismo turno",
+   "Aprovecha los turnos en que ataca con Celebi"
+  ],
+  "evita": [
+   "Atacar pronto sin mesa ni Sello",
+   "Contar con KO justos: Hydrapple cura 30"
+  ]
+ },
+ "mega-rayquaza": {
+  "plan": "Haz que falle un turno",
+  "sale": "Primero",
+  "cartas": [
+   "DLR-84",
+   "DLR-88",
+   "DLR-94",
+   "ASC-142"
+  ],
+  "haz": [
+   "Fezandipiti cuanto antes: el Piroducto no lo apaga",
+   "Sello o Juez tras el ataque de Talonflame",
+   "60 en Rayquaza: con 20 de Munkidori cae al siguiente Picado"
+  ],
+  "evita": [
+   "Gastar las Ruinas pronto: quitan el Piroducto"
+  ]
+ },
+ "lucario-hariyama": {
+  "plan": "Niégale el primer premio y ataca con él a 5",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-77",
+   "MEG-75",
+   "MEG-127",
+   "SSP-177"
+  ],
+  "haz": [
+   "Retírate a Munkidori en el turno 1",
+   "Ruinas pronto",
+   "Martillo a Solrock justo después de que ataque"
+  ],
+  "evita": [
+   "Bajar a Meowth o Fezandipiti si puedes evitarlo",
+   "Gastar tu última Ruinas: quita la Montaña"
+  ]
+ },
+ "alakazam-dudunsparce": {
+  "plan": "Budew pronto; Picado con Juez",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-56",
+   "PFL-85",
+   "SFA-40",
+   "SSP-191"
+  ],
+  "haz": [
+   "Sello antes de que Genesect lleve Herramienta",
+   "Déjale sin energías en mesa",
+   "Ruinas el turno del Picado, para quitar la Jaula"
+  ],
+  "evita": [
+   "Poner Ruinas pronto",
+   "Dejar buscadores en la mano: te los tira Erin"
+  ]
+ },
+ "dragapult-blaziken": {
+  "plan": "Que Blaziken no entre en juego",
+  "sale": "Segundo",
+  "cartas": [
+   "JTG-24",
+   "DRI-40",
+   "MEG-127",
+   "POR-71"
+  ],
+  "haz": [
+   "Ruinas para dejar a Torchic a tiro",
+   "Martillos antes de que salga Blaziken",
+   "Si ya está, súbelo con Órdenes"
+  ],
+  "evita": [
+   "Dejarle Torchic vivos en Banca"
+  ]
+ },
+ "dhelmise": {
+  "plan": "Fezandipiti ataca primero; después Dragapult",
+  "sale": "Primero",
+  "cartas": [
+   "PBL-39",
+   "PBL-34",
+   "ASC-142",
+   "POR-84"
+  ],
+  "haz": [
+   "Primera Ultra Ball: Fezandipiti",
+   "Fezandipiti aguanta sus 170",
+   "Nanci para responder con Dragapult"
+  ],
+  "evita": [
+   "Retirarte a Budew al principio"
+  ]
+ },
+ "festival-lead": {
+  "plan": "Rompe a Thwackey",
+  "sale": "Primero",
+  "cartas": [
+   "TWM-18",
+   "TWM-15",
+   "TEF-24",
+   "TWM-149"
+  ],
+  "haz": [
+   "Budew y Martillos pronto",
+   "Órdenes a Thwackey: de Activo no busca",
+   "Alguien barato en Banca para subir entre sus dos ataques"
+  ],
+  "evita": [
+   "Guardar Martillos para el final",
+   "Jugar una carrera de premios normal"
+  ]
+ },
+ "crustle": {
+  "plan": "Que no monte un Crustle sano con Capa",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-12",
+   "TEF-129",
+   "TEF-161",
+   "TEF-152"
+  ],
+  "haz": [
+   "Ataca con Dudunsparce (90), Drakloak (70) o Munkidori (60)",
+   "Martillo cuando tenga dos energías",
+   "Juez con el segundo Picado si abrió Kangaskhan"
+  ],
+  "evita": [
+   "Atacarle con Dragapult: no le hace daño",
+   "Martillo con una sola energía"
+  ]
+ },
+ "cynthias-garchomp": {
+  "plan": "Ruinas en el turno 1 y vigila a Spiritomb",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-104",
+   "DRI-8",
+   "DRI-129",
+   "MEG-127"
+  ],
+  "haz": [
+   "Quita energía al Garchomp sano",
+   "Tumba un Roserade: con dos te hace 320"
+  ],
+  "evita": [
+   "Repartir daño de más por su Banca",
+   "Bajar a Meowth o Fezandipiti"
+  ]
+ },
+ "alakazam-dusknoir": {
+  "plan": "Monta mesa y gana la guerra de Budew",
+  "sale": "Primero",
+  "cartas": [
+   "PRE-36",
+   "PRE-37",
+   "ASC-16",
+   "MEG-127"
+  ],
+  "haz": [
+   "Dos Budew en Banca",
+   "Ruinas de inmediato",
+   "Evoluciona un Drakloak antes de que te lo barra"
+  ],
+  "evita": [
+   "Atacar con un único Drakloak detrás"
+  ]
+ },
+ "sharpedo-toxtricity": {
+  "plan": "Budew hasta atacar; entonces, bájale la mano",
+  "sale": "Primero",
+  "cartas": [
+   "PFL-61",
+   "PFL-68",
+   "ASC-16",
+   "POR-76"
+  ],
+  "haz": [
+   "Tumba a Toxtricity: es su energía",
+   "Baja pronto a Fezandipiti"
+  ],
+  "evita": [
+   "Depender de Dudunsparce bajo la Torre"
+  ]
+ },
+ "talonflame-dusknoir": {
+  "plan": "Que no llegue a buscar dos cartas",
+  "sale": "Primero",
+  "cartas": [
+   "DLR-88",
+   "PRE-37",
+   "POR-76",
+   "ASC-16"
+  ],
+  "haz": [
+   "Budew si no tiene a Talonflame listo",
+   "Sello o Juez justo después de que busque"
+  ],
+  "evita": [
+   "Dejar a tus Drakloak a tiro de Dusknoir"
+  ]
+ },
+ "lopunny-dudunsparce": {
+  "plan": "Ataca pronto y alterna Dragapult",
+  "sale": "Primero",
+  "cartas": [
+   "PFL-84",
+   "MEG-132",
+   "SSP-191",
+   "PFL-85"
+  ],
+  "haz": [
+   "Martillos para la Enriquecedora",
+   "Retira al dañado y mueve el daño con Munkidori",
+   "Ruinas cuando ponga la Jaula"
+  ],
+  "evita": [
+   "Gastar una energía en retirarte a Budew"
+  ]
+ },
+ "mega-starmie": {
+  "plan": "Oscura en Munkidori y frena su salida",
+  "sale": "Primero",
+  "cartas": [
+   "TWM-95",
+   "POR-71",
+   "ASC-16",
+   "MEG-127"
+  ],
+  "haz": [
+   "Martillo a su Munkidori",
+   "Budew contra la versión con Dusknoir",
+   "Si vas segundo, baja todo antes de sus Ruinas"
+  ],
+  "evita": [
+   "Perder Drakloak por ir con prisa"
+  ]
+ }
+}

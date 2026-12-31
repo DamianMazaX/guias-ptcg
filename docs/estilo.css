@@ -89,3 +89,9 @@ button[aria-pressed=true]{outline:3px solid var(--a);outline-offset:1px}
 iframe.mesa{width:100%;height:min(86vh,900px);border:3px solid var(--borde);border-radius:6px;background:#26308a}
 @media(min-width:900px){iframe.mesa{width:min(94vw,1200px);margin-left:calc(50% - min(47vw,600px))}}
 .ficha h3{margin:0 0 4px}.ficha p{margin:4px 0}#lado button{white-space:nowrap;margin:0}
+/* Miniatura de una guía: las dos cartas principales, una sobre otra */
+.guia-f{grid-template-columns:92px 1fr;padding:8px 12px}.guia-f>small{grid-column:2}.guia-f .par{grid-row:span 2}
+.par{position:relative;display:block;height:88px}
+.par img{position:absolute;top:0;left:0;width:60px;border-radius:4px;box-shadow:0 1px 4px #0006;transform:rotate(-5deg);background:var(--borde)}
+.par img+img{left:30px;top:4px;transform:rotate(5deg)}
+.turno{border-left:4px solid var(--l);padding:2px 0 2px 12px;margin:14px 0}.turno.t0{border-color:var(--a)}.turno.t1{border-color:var(--ps)}.turno h4{margin:0 0 4px}.turno ul{margin:0;padding-left:18px}.turno li{margin:3px 0}.turno .at{font-weight:600}.turno .ko{font-weight:700;color:var(--a)}

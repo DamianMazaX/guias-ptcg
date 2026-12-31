@@ -1,4 +1,4 @@
-// Reparto real de partidas: baraja las dos listas, hace mulligans, aparta premios y mira si la mano arranca. Sin DOM.
+// Reparto real de manos: baraja la lista, hace mulligans y mira si la mano arranca. Sin DOM. (Las partidas enteras, en motor.js.)
 import { salidasPorDefecto } from './prob.js';
 
 const CONDICION = /solo si (alguno|a tu rival|te quedan más|tienes algún|sea la última)|solo cuando sea la última/i;
@@ -24,7 +24,7 @@ export function papeles(lista, C, T) {
 }
 
 /** Prepara una lista para repartir muchas veces. */
-export function baraja(lista, papel) {
+function baraja(lista, papel) {
   const k = [], bas = [], pap = [];
   for (const c of lista) for (let i = 0; i < c.n; i++) { k.push(c.k); bas.push(!!c.basico); pap.push(papel[c.k] || ''); }
   return { k, bas, pap, o: k.map((_, i) => i) };
@@ -34,36 +34,17 @@ const mezcla = (o, desde, hasta) => { for (let i = desde; i < hasta; i++) { cons
 function abre(B) { let m = 0; for (;; m++) { mezcla(B.o, 0, 7); for (let i = 0; i < 7; i++) if (B.bas[B.o[i]]) return m; if (m > 200) throw new Error('La lista no tiene Pokémon Básicos.'); } }
 /** Valora la mano con `n` cartas vistas: 'rota' (nada que robe ni busque), 'justa' (busca, pero no rehace la mano) o 'buena'. */
 function valora(B, vistas) { let v = 'rota'; for (const i of vistas) { if (B.pap[i] === 'motor') return 'buena'; if (B.pap[i]) v = 'justa'; } return v; }
-/** Mano de 7, 6 premios, robo del turno y las cartas extra por mulligans del rival. */
-function termina(B, extra) {
-  mezcla(B.o, 7, 14 + extra);
-  const mano = [...B.o.slice(0, 7), ...B.o.slice(13, 14 + extra)];
-  return { v: valora(B, mano), mano: () => mano.map(i => B.k[i]), premios: () => B.o.slice(7, 13).map(i => B.k[i]) };
+/** Mano de 7, 6 premios y robo del turno. */
+function termina(B) {
+  mezcla(B.o, 7, 14);
+  const mano = [...B.o.slice(0, 7), B.o[13]];
+  return { v: valora(B, mano), mano: () => mano.map(i => B.k[i]) };
 }
 
 /** Reparte `n` manos de una lista. */
 export function arranque(lista, papel, n = 10000) {
   const B = baraja(lista, papel), r = { n, conMull: 0, dosMull: 0, rota: 0, justa: 0, buena: 0, ejemplo: null };
   if (B.k.length < 20) throw new Error('Hacen falta al menos 20 cartas para repartir.');
-  for (let i = 0; i < n; i++) { const m = abre(B), x = termina(B, 0); if (m) r.conMull++; if (m > 1) r.dosMull++; r[x.v]++; if (x.v === 'rota') r.ejemplo ??= x.mano(); }
+  for (let i = 0; i < n; i++) { const m = abre(B), x = termina(B); if (m) r.conMull++; if (m > 1) r.dosMull++; r[x.v]++; if (x.v === 'rota') r.ejemplo ??= x.mano(); }
   return r;
 }
-
-/**
- * Juega `n` partidas y las suma a `r`. p: victorias de A según partidas reales; refA y refB: manos rotas de las listas típicas de cada mazo;
- * peso: cuánto cambia el resultado una mano rota (en log-odds). Con listas típicas, la media vuelve a ser p.
- */
-export function juega(A, B, { p, refA, refB, peso }, n, r = { n: 0, a: 0, ma: 0, mb: 0, ra: 0, rb: 0, ga: 0, gb: 0, muestra: [] }) {
-  const base = Math.log(p / (1 - p));
-  if (A === B) B = { ...A, o: [...A.o] }; // mirror: cada jugador con su propia baraja
-  for (let i = 0; i < n; i++) {
-    const ma = abre(A), mb = abre(B), x = termina(A, Math.max(0, mb - ma)), y = termina(B, Math.max(0, ma - mb)), ra = x.v === 'rota', rb = y.v === 'rota';
-    const gana = Math.random() < 1 / (1 + Math.exp(-(base + peso * ((rb - refB) - (ra - refA)))));
-    r.n++; if (gana) r.a++; if (ma) r.ma++; if (mb) r.mb++;
-    if (ra) { r.ra++; if (gana) r.ga++; } if (rb) { r.rb++; if (!gana) r.gb++; }
-    if (r.muestra.length < 12) r.muestra.push({ gana, ma, mb, va: x.v, vb: y.v, a: x.mano(), b: y.mano(), pa: x.premios(), pb: y.premios() });
-  }
-  return r;
-}
-/** Puntos que quita una mano rota en un cruce igualado → log-odds. */
-export const pesoDe = puntos => Math.log((0.5 + puntos / 100) / (0.5 - puntos / 100));

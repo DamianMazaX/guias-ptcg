@@ -1,5 +1,77 @@
 [
  {
+  "slug": "greninja-zoroark",
+  "titulo": "Mega-Greninja ex con Zoroark ex de N",
+  "resumen": "La lista de Tord Reklev afinada con datos, 18 pairings y simulador de inicios",
+  "mazo": "mega-greninja",
+  "fecha": "2026-12-31",
+  "lista": "4 CRI-20,2 CRI-21,3 CRI-22,1 TWM-106,3 JTG-97,3 JTG-98,2 ASC-16,1 TWM-131,1 ASC-142,1 CRI-70,4 MEG-119,3 PFL-87,2 MEG-114,1 CRI-76,1 POR-76,4 TEF-144,4 POR-81,3 MEG-125,2 ASC-196,2 SVI-171,1 CRI-82,1 MEG-130,2 ASC-181,2 MEG-129,6 MEE-11,1 TEF-162",
+  "cartas": [
+   "CRI-22",
+   "JTG-98"
+  ],
+  "inicio": {
+   "clave": [
+    "CRI-20",
+    "JTG-97"
+   ],
+   "doble": [
+    "TEF-144"
+   ],
+   "busca": [
+    "POR-81"
+   ],
+   "ultra": [
+    "MEG-131"
+   ],
+   "motor": [
+    "MEG-119",
+    "PFL-87"
+   ],
+   "sigue": [
+    "ASC-16",
+    "TWM-131",
+    "JTG-98"
+   ]
+  },
+  "fichas": true
+ },
+ {
+  "slug": "dragapult-martillos",
+  "titulo": "Dragapult ex con Martillos y Dudunsparce",
+  "resumen": "El plan de Andrew Hedrick resumido, su lista, 17 pairings y simulador de inicios",
+  "mazo": "dragapult",
+  "fecha": "2026-12-31",
+  "lista": "4 TWM-128,4 TWM-129,3 TWM-130,2 TWM-95,2 ASC-16,1 JTG-120,1 TEF-129,1 POR-62,1 ASC-142,4 MEG-119,3 MEG-114,2 SCR-133,1 POR-84,1 POR-76,4 POR-81,4 POR-71,4 TEF-144,3 ASC-196,3 MEG-131,1 TWM-165,2 MEG-127,4 MEE-13,3 MEE-10,2 MEE-15",
+  "cartas": [
+   "TWM-130",
+   "POR-71"
+  ],
+  "inicio": {
+   "clave": [
+    "TWM-128"
+   ],
+   "doble": [
+    "TEF-144"
+   ],
+   "busca": [
+    "POR-81"
+   ],
+   "ultra": [
+    "MEG-131"
+   ],
+   "motor": [
+    "MEG-119",
+    "POR-62",
+    "POR-76"
+   ],
+   "sigue": [
+    "TWM-129"
+   ]
+  },
+  "fichas": true
+ },
+ {
   "slug": "dragapult-blaziken",
   "titulo": "Dragapult ex con Blaziken ex",
   "resumen": "Cómo jugarlo, la lista óptima, 15 pairings y simulador de inicios",
@@ -29,6 +101,10 @@
     "TWM-129"
    ]
   },
-  "fichas": true
+  "fichas": true,
+  "cartas": [
+   "TWM-130",
+   "JTG-24"
+  ]
  }
 ]

@@ -1,0 +1,326 @@
+{
+ "dragapult": {
+  "plan": "Budew, Patrat y golpear dos Drakloak a la vez",
+  "sale": "Segundo",
+  "cartas": [
+   "TWM-130",
+   "TWM-129",
+   "TWM-95",
+   "CRI-70"
+  ],
+  "haz": [
+   "Patrat pronto: apaga a Munkidori",
+   "Ráfaga Espejismo a dos Drakloak",
+   "Dos Shuriken y Pirueta tumban a Dragapult"
+  ],
+  "evita": [
+   "Bajar a Patrat con Ruinas en juego",
+   "Coger un KO que le dé el Sello sin necesitarlo"
+  ]
+ },
+ "dragapult-blaziken": {
+  "plan": "Como Dragapult, pero Blaziken cae de un golpe",
+  "sale": "Segundo",
+  "cartas": [
+   "JTG-24",
+   "TWM-130",
+   "TWM-95",
+   "CRI-70"
+  ],
+  "haz": [
+   "Pirueta a Blaziken: 400",
+   "Patrat contra Munkidori",
+   "Ráfaga a dos Drakloak"
+  ],
+  "evita": [
+   "Dejar a Budew donde lo tumbe Munkidori"
+  ]
+ },
+ "basic-box": {
+  "plan": "Tajo Shinobi a Kangaskhan",
+  "sale": "Primero",
+  "cartas": [
+   "TWM-106",
+   "MEG-104",
+   "JTG-56",
+   "TEF-123"
+  ],
+  "haz": [
+   "Tajo tumba a Kangaskhan y busca carta",
+   "Shuriken y Pirueta para Ogerpon, Latias o Meowth",
+   "Mantén tu Banca corta"
+  ],
+  "evita": [
+   "Greninja de Lucha con 7 en Banca entre los dos: Clefairy lo tumba",
+   "Olvidar que 5 energías de Electrofuria tumban al Mega"
+  ]
+ },
+ "ns-zoroark": {
+  "plan": "Shuriken un turno antes y KO al siguiente",
+  "sale": "Primero",
+  "cartas": [
+   "JTG-98",
+   "ASC-155",
+   "MEG-88",
+   "SSP-177"
+  ],
+  "haz": [
+   "Dos Shuriken y Pirueta tumban a Zoroark",
+   "Quita la Montaña Gravedad",
+   "Guarda el Cambio para Yveltal"
+  ],
+  "evita": [
+   "Dejar dos Zoroark tuyos a tiro"
+  ]
+ },
+ "lucario-hariyama": {
+  "plan": "Contadores pronto y sin Montaña Gravedad",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-77",
+   "MEG-73",
+   "MEG-124",
+   "SSP-177"
+  ],
+  "haz": [
+   "Quita la Montaña con tu Playa",
+   "Aprovecha el turno tras Megavalentía",
+   "Shuriken a Lucario desde el principio"
+  ],
+  "evita": [
+   "Froakie sueltos: Hariyama los saca"
+  ]
+ },
+ "mega-rayquaza": {
+  "plan": "Greninja de Lucha contra Ferropúas y Kangaskhan",
+  "sale": "Primero",
+  "cartas": [
+   "DLR-84",
+   "TWM-77",
+   "DRI-39",
+   "MEG-104"
+  ],
+  "haz": [
+   "Tajo a Ferropúas y a Kangaskhan",
+   "Pirueta a Ho-Oh: 400",
+   "Cuenta sus energías: con 7 cae tu Mega"
+  ],
+  "evita": [
+   "Depender del Shuriken con Ferropúas Activo"
+  ]
+ },
+ "ogerpon-meganium-hydrapple": {
+  "plan": "Corta la línea antes de que crezca Hydrapple",
+  "sale": "Primero",
+  "cartas": [
+   "SCR-14",
+   "MEG-10",
+   "TWM-25",
+   "TWM-17"
+  ],
+  "haz": [
+   "Shuriken a los Applin",
+   "Ráfaga a los Bayleef",
+   "Tarjeta Roja al final"
+  ],
+  "evita": [
+   "Exponer a Zoroark: es débil a Planta"
+  ]
+ },
+ "mega-venusaur": {
+  "plan": "Dos Piruetas y un Shuriken a Venusaur",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-3",
+   "TWM-25",
+   "PRE-86",
+   "TWM-162"
+  ],
+  "haz": [
+   "Tu Mega aguanta un golpe de 240",
+   "Guarda Maya y la Tarjeta Roja"
+  ],
+  "evita": [
+   "Greninja de Lucha delante de Regigigas",
+   "Bajar Zoroark de más"
+  ]
+ },
+ "mega-excadrill": {
+  "plan": "Déjalo sin Metang",
+  "sale": "Primero",
+  "cartas": [
+   "PBL-65",
+   "TEF-114",
+   "BLK-67",
+   "SSP-177"
+  ],
+  "haz": [
+   "Ráfaga a dos Metang",
+   "Quita la Montaña Gravedad",
+   "Con 5 energías te deja en 20 PS"
+  ],
+  "evita": [
+   "Robar de más: te descarta la baraja"
+  ]
+ },
+ "slowking": {
+  "plan": "Mesa corta y golpear a los Slowpoke",
+  "sale": "Primero",
+  "cartas": [
+   "SCR-58",
+   "SFA-47",
+   "SSP-100",
+   "MEG-104"
+  ],
+  "haz": [
+   "Baja solo lo que vayas a evolucionar",
+   "Tumba a Slowking en cuanto aparezca",
+   "Tajo a Kangaskhan"
+  ],
+  "evita": [
+   "Dejar tres Pokémon de 110 PS o menos",
+   "Mega Activo contra Annihilape si puedes evitarlo"
+  ]
+ },
+ "alakazam-dudunsparce": {
+  "plan": "KO a los Abra y mano corta",
+  "sale": "Primero",
+  "cartas": [
+   "MEG-56",
+   "MEG-54",
+   "PFL-85",
+   "POR-76"
+  ],
+  "haz": [
+   "Shuriken a Abra antes de la Jaula",
+   "Tu Playa quita la Jaula",
+   "Tajo tumba justo a Alakazam"
+  ],
+  "evita": [
+   "Dejarle la mano llena: con 18 cartas cae tu Mega"
+  ]
+ },
+ "rockets-honchkrow": {
+  "plan": "Aguanta con el Mega y rómpele la mano",
+  "sale": "Primero",
+  "cartas": [
+   "ASC-127",
+   "DRI-127",
+   "DRI-153",
+   "POR-76"
+  ],
+  "haz": [
+   "Juez cuando acumule Partidarios",
+   "Shuriken a los Porygon"
+  ],
+  "evita": [
+   "Atacar con Pokémon blandos si el Mega está listo"
+  ]
+ },
+ "talonflame-dusknoir": {
+  "plan": "Shuriken a los Duskull cada turno",
+  "sale": "Primero",
+  "cartas": [
+   "PRE-37",
+   "PRE-35",
+   "DLR-88",
+   "TWM-141"
+  ],
+  "haz": [
+   "Ráfaga a dos Dusclops",
+   "Tajo tumba a Ursaluna"
+  ],
+  "evita": [
+   "Contar con Patrat: no para el Estallido",
+   "Olvidar que 130 y 240 tumban al Mega"
+  ]
+ },
+ "festival-lead": {
+  "plan": "Quita el Recinto y vacía la Banca",
+  "sale": "Primero",
+  "cartas": [
+   "TWM-18",
+   "PRE-21",
+   "TEF-24",
+   "TWM-149"
+  ],
+  "haz": [
+   "Playa por Recinto: ataca una sola vez",
+   "Shuriken atraviesa a Rabsca",
+   "Tumba Applin y Goldeen"
+  ],
+  "evita": [
+   "Usar Ráfaga a la Banca con Rabsca en mesa"
+  ]
+ },
+ "dhelmise": {
+  "plan": "El Mega aguanta dos golpes",
+  "sale": "Primero",
+  "cartas": [
+   "PBL-39",
+   "PBL-34",
+   "PBL-6",
+   "JTG-121"
+  ],
+  "haz": [
+   "Ataca con el Mega: Pirueta tumba a Dhelmise",
+   "Pocos ex si ves a Dudunsparce ex"
+  ],
+  "evita": [
+   "Greninja de Lucha: cae de un golpe",
+   "Shuriken a Shuppet o Banette: no hace nada"
+  ]
+ },
+ "crustle": {
+  "plan": "Shuriken cada turno",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-12",
+   "DRI-11",
+   "TEF-152",
+   "SVI-171"
+  ],
+  "haz": [
+   "60 por turno a Crustle",
+   "Recupera Aguas con la Recuperación"
+  ],
+  "evita": [
+   "Atacar a Crustle con ex: no le hacen daño"
+  ]
+ },
+ "cynthias-garchomp": {
+  "plan": "Frena las Roserade y los Gabite",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-104",
+   "DRI-8",
+   "DRI-103",
+   "DRI-162"
+  ],
+  "haz": [
+   "Ráfaga a dos Gabite",
+   "Cuenta Roserade: con tres hace 350"
+  ],
+  "evita": [
+   "Dejarle montar la mesa entera"
+  ]
+ },
+ "grimmsnarl-froslass": {
+  "plan": "Patrat y Ráfaga a los Morgrem",
+  "sale": "Primero",
+  "cartas": [
+   "DRI-136",
+   "DRI-135",
+   "TWM-53",
+   "MEG-88"
+  ],
+  "haz": [
+   "Patrat contra Munkidori",
+   "Ráfaga a dos Morgrem",
+   "Guarda el Cambio para Yveltal"
+  ],
+  "evita": [
+   "Llenar la mesa de habilidades con Froslass en juego"
+  ]
+ }
+}

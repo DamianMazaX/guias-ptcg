@@ -1,17 +1,25 @@
-import { esc, datos, pc, fecha, suma, nombre, rejilla, botones, wr, listaMazos, slugDe, md, mio, guardarMio, textos, hoy, nuevoId, copiar, descargar } from './comun.js';
+import { esc, datos, pc, fecha, suma, nombre, rejilla, botones, wr, listaMazos, slugDe, md, mio, guardarMio, textos, imagen, partes, hoy, nuevoId, copiar, descargar } from './comun.js';
 import { leerLista, mulligan, inicios, salidasPorDefecto } from './prob.js';
 import { rejillaSuelta, panelDisrupcion } from './mimazo.js';
 import { aMapa, identificar } from './analisis.js';
 
 const MAX = 180000; // tope de caracteres de transcripción dentro del encargo
-const fila = (href, t, r, f) => `<a class="fila" href="${href}" style="grid-template-columns:1fr auto"><div><b>${esc(t)}</b><small>${esc(r)}</small></div><small>${fecha(f)}</small></a>`;
+const fila = (href, t, r, f, k) => `<a class="fila guia-f" href="${href}"><span class="par" aria-hidden="true">${k.map(x => `<img src="${imagen(x)}" alt="" loading="lazy">`).join('')}</span><div><b>${esc(t)}</b><small>${esc(r)}</small></div><small>${fecha(f)}</small></a>`;
+
+// Las dos cartas de la miniatura: las que diga la guía o, si no, los dos Pokémon principales de la lista (ex y más evolucionados).
+function principales(g, C, N) {
+  if (g.cartas) return g.cartas.slice(0, 2);
+  const l = g.lista ? partes(g.lista) : (N[g.mazo]?.c || []).filter(x => x[1] >= 0.5).map(([k, , n]) => [n, k]), v = new Set();
+  const nota = ([n, k]) => (/ ex$/.test(C[k].en) ? 3 : 0) + ({ Stage2: 2, Stage1: 1 }[C[k].s] || 0) + n / 5;
+  return l.filter(([, k]) => C[k]?.c === 'P').sort((a, b) => nota(b) - nota(a)).filter(([, k]) => !v.has(C[k].en) && v.add(C[k].en)).slice(0, 2).map(x => x[1]);
+}
 
 export async function guias(sub, q) {
   if (sub === 'nueva') return editor(q);
-  const [g, z] = await Promise.all([datos('guias/index.json'), datos('data/mazos.json')]);
+  const [g, z, C, N] = await Promise.all([datos('guias/index.json'), datos('data/mazos.json'), datos('data/cartas.json'), datos('data/nucleos.json')]);
   return { h: `<h1>Guías</h1><p><a class="bot" href="#/guias/nueva">Crear guía desde transcripciones</a></p>
-    <h2>Publicadas</h2>${g.map(x => fila(`#/guia/${encodeURIComponent(x.slug)}`, x.titulo, x.resumen, x.fecha)).join('') || '<p>Todavía no hay ninguna guía publicada para todos.</p>'}
-    <h2>Mis guías</h2><p class="nota">Solo las ves tú.</p>${mio.guias.map(x => fila(`#/guia/mia/${encodeURIComponent(x.id)}`, x.titulo, x.md ? nombre(z, x.mazo) : 'Pendiente de escribir', x.fecha)).join('') || '<p>No has creado ninguna.</p>'}` };
+    <h2>Publicadas</h2>${g.map(x => fila(`#/guia/${encodeURIComponent(x.slug)}`, x.titulo, x.resumen, x.fecha, principales(x, C, N))).join('') || '<p>Todavía no hay ninguna guía publicada para todos.</p>'}
+    <h2>Mis guías</h2><p class="nota">Solo las ves tú.</p>${mio.guias.map(x => fila(`#/guia/mia/${encodeURIComponent(x.id)}`, x.titulo, x.md ? nombre(z, x.mazo) : 'Pendiente de escribir', x.fecha, principales(x, C, N))).join('') || '<p>No has creado ninguna.</p>'}` };
 }
 
 // Bloques que una guía puede incluir en una línea propia: {{lista}}, {{inicios}}, {{disrupcion}}, {{cruces}} y {{cartas TWM-130 JTG-24}}. En el texto, [[TWM-130]] enlaza una carta.
