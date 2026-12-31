@@ -26,12 +26,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/test-prob.mjs && node scripts/test-live.mjs && node scripts/test-azar.mjs && node scripts/test-lineas.mjs && node scripts/test-partida.mjs && node scripts/test-motor.mjs
+      - run: node scripts/test-prob.mjs && node scripts/test-live.mjs && node scripts/test-azar.mjs && node scripts/test-lineas.mjs && node scripts/test-partida.mjs && node scripts/test-consejo.mjs && node scripts/test-motor.mjs
       - name: Descargar torneos nuevos
         if: github.event_name != 'push'
         run: |
           node scripts/sync.mjs
           node scripts/juego.mjs
+          node scripts/derivados.mjs
+          node scripts/eventos.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data scripts/fases.json

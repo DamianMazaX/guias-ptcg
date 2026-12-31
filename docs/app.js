@@ -1,9 +1,11 @@
-import { esc, datos, pc, fecha, suma, imagen, VENT, iconos, nombre, wr, seg, rejilla, exportar, botones, copiar, mio } from './comun.js';
+import { esc, datos, pc, fecha, suma, imagen, VENT, iconos, nombre, wr, seg, mejoresPeores, rejilla, exportar, botones, copiar, mio } from './comun.js';
 import { mimazo } from './mimazo.js';
 import { diario } from './diario.js';
 import { guias, guia } from './guias.js';
 import { fichas } from './fichas.js';
 import { duelo } from './duelo.js';
+import { inicio } from './inicio.js';
+import { llevar, empate, tendencias, faltan } from './herramientas.js';
 import { cuenta, hayNube, sesion, estadoNube } from './nube.js';
 const $v = document.getElementById('v');
 document.addEventListener('error', e => {
@@ -39,6 +41,7 @@ const vistas = {
     return `<h1>Metajuego</h1><p class="nota">${pres
       ? `${w.torneos} torneos presenciales de los últimos 60 días. Cuentan las ${w.jugadores.toLocaleString('es')} listas publicadas (las mejores clasificadas), así que es la cuota entre los que rindieron, no entre todos los inscritos.`
       : `${w.torneos} torneos online de ${M.min}+ jugadores, ${w.jugadores.toLocaleString('es')} participaciones. Las victorias cuentan solo partidas jugadas, sin mirrors.`} Actualizado el ${fecha(M.actualizado)}.</p>
+      <p><a href="#/tendencias">Qué sube y qué baja</a> · <a href="#/llevar">¿Qué mazo llevo?</a></p>
       ${seg(v, k => `#/meta?v=${k}`)}
       ${filas.map(d => `<a class="fila" href="#/mazo/${encodeURIComponent(d.id)}?v=${v}">${iconos(z[d.id])}<div><b>${esc(nombre(z, d.id))}</b><div class="barra"><i style="width:${100 * d.n / max}%"></i></div></div><div class="num"><strong>${pc(d.n / w.jugadores)}</strong><small>${pres ? `${d.top8} top 8` : `${suma(d.r) ? pc(d.r[0] / suma(d.r), 0) : '–'} vict.`}</small></div></a>`).join('') || '<p>No hay torneos en este periodo.</p>'}`;
   },
@@ -52,8 +55,9 @@ const vistas = {
     return `<h1>${esc(nombre(z, id))}</h1>${seg(v, k => `#/mazo/${encodeURIComponent(id)}?v=${k}`, hay)}
       ${gs.map(g => `<p><a href="#/guia/${esc(g.slug)}">Leer la guía: ${esc(g.titulo)}</a></p>`).join('')}
       <div class="kpi"><div><strong>${pc(x.n / w.jugadores)}</strong>cuota</div>${suma(x.r) ? `<div><strong>${pc(x.r[0] / suma(x.r))}</strong>victorias (${suma(x.r)} partidas)</div>` : ''}<div><strong>${x.top8}</strong>top 8</div><div><strong>${x.g}</strong>torneos ganados</div></div>
-      ${propio(id)}
-      ${cr.length ? `<h2>Enfrentamientos</h2><p class="nota">Porcentaje de partidas ganadas; los empates cuentan como no ganadas. En gris, menos de 30 partidas.</p><div class="tabla"><table><tr><th>Rival</th><th class="num">Victorias</th><th class="num">Partidas</th></tr>${cr.map(([k, r]) => `<tr><td><a href="#/mazo/${encodeURIComponent(k)}?v=${v}">${esc(nombre(z, k))}</a></td><td class="num">${wr(r)}</td><td class="num">${suma(r)}</td></tr>`).join('')}</table></div>` : v === 'presencial' ? '<p class="nota">Limitless no publica los emparejamientos de los presenciales; los enfrentamientos salen en las pestañas online.</p>' : ''}
+      ${propio(id)}<p><a href="#/faltan/${encodeURIComponent(id)}">¿Qué cartas me faltan para montarlo?</a></p>
+      ${mejoresPeores(d, z, id, v)}
+      ${cr.length ? `<h2>Todos los enfrentamientos</h2><p class="nota">Porcentaje de partidas ganadas; los empates cuentan como no ganadas. En gris, menos de 30 partidas.</p><div class="tabla"><table><tr><th>Rival</th><th class="num">Victorias</th><th class="num">Partidas</th></tr>${cr.map(([k, r]) => `<tr><td><a href="#/mazo/${encodeURIComponent(k)}?v=${v}">${esc(nombre(z, k))}</a></td><td class="num">${wr(r)}</td><td class="num">${suma(r)}</td></tr>`).join('')}</table></div>` : v === 'presencial' ? '<p class="nota">Limitless no publica los emparejamientos de los presenciales; los enfrentamientos salen en las pestañas online.</p>' : ''}
       <h2>Núcleo del mazo</h2><p class="nota">Qué juegan ${n.n} listas y con cuántas copias. Las ediciones distintas de una misma carta se suman.</p>
       <div class="tabla"><table><tr><th>Carta</th><th>Copias más habituales</th><th class="num">La juegan</th></tr>${n.cartas.slice(0, 60).map(c => `<tr class="${c.en / n.n < .15 ? 'poco' : ''}"><td>${esc(C[c.k]?.es || C[c.k]?.en || c.k)}${C[c.k]?.es ? `<br><small>${esc(C[c.k].en)}</small>` : ''}</td><td>${copias(c.d)}</td><td class="num">${pc(c.en / n.n, 0)}</td></tr>`).join('')}</table></div>
       <h2>Mejores listas</h2>${d.listas[v].map(l => `<details><summary>${l.p}.º de ${l.jug} · ${esc(l.n || 'Jugador')} ${l.r ? `(${l.r.join('-')})` : ''}<small>${esc(l.nt)}, ${fecha(l.f)}</small></summary>${rejilla(l.l, C)}${botones(l.l)}</details>`).join('')}`;
@@ -69,24 +73,31 @@ const vistas = {
     const [t, z, C] = await Promise.all([datos(`data/t/${encodeURIComponent(id)}.json`), datos('data/mazos.json'), datos('data/cartas.json')]);
     const n = {}; for (const j of t.jugadores) n[j.m] = (n[j.m] || 0) + 1;
     const url = t.src === 'online' ? `https://play.limitlesstcg.com/tournament/${t.id}/standings` : `https://limitlesstcg.com/tournaments/${t.id.slice(1)}`;
-    return `<h1>${esc(t.nombre)}</h1><p class="nota">${fecha(t.fecha)} · ${t.jug.toLocaleString('es')} jugadores · <a href="${esc(url)}" rel="noopener">Ver en Limitless</a></p>
+    const h = `<h1>${esc(t.nombre)}</h1><p class="nota">${fecha(t.fecha)} · ${t.jug.toLocaleString('es')} jugadores · <a href="${esc(url)}" rel="noopener">Ver en Limitless</a></p>
       <h2>Mazos más presentes</h2><p>${Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([m, k]) => `${esc(nombre(z, m))} ${pc(k / t.jugadores.length, 0)}`).join(', ')}.</p>
-      <h2>Clasificación</h2>${t.jugadores.slice(0, 32).map(j => `<details><summary>${j.p}.º ${esc(j.n)} ${j.r ? `(${j.r.join('-')})` : ''}<small>${esc(nombre(z, j.m))}</small></summary>${j.l ? rejilla(j.l, C) + botones(j.l) : '<p class="nota">Lista no publicada.</p>'}</details>`).join('')}`;
+      <h2>Clasificación</h2>${t.jugadores.slice(0, 32).map(j => `<details data-m="${esc(j.m)}"><summary>${j.p}.º ${esc(j.n)} ${j.r ? `(${j.r.join('-')})` : ''}<small>${esc(nombre(z, j.m))}</small></summary><div class="mp"></div>${j.l ? rejilla(j.l, C) + botones(j.l) : '<p class="nota">Lista no publicada.</p>'}</details>`).join('')}`;
+    // Los cruces de cada mazo se piden al abrirlo, para no bajar 32 ficheros de golpe.
+    return { h, al: v => v.querySelectorAll('details[data-m]').forEach(d => d.addEventListener('toggle', async () => {
+      const c = d.querySelector('.mp'), m = d.dataset.m; if (!d.open || c.dataset.ok) return;
+      c.innerHTML = '<p class="nota">Cargando enfrentamientos…</p>';
+      try { c.dataset.ok = 1; const M = await datos(`data/m/${encodeURIComponent(m)}.json`); c.innerHTML = mejoresPeores(M, z, m, 'online30', 'h3') + `<p><a href="#/mazo/${encodeURIComponent(m)}?v=online30">Ficha completa de ${esc(nombre(z, m))}</a></p>`; }
+      catch { delete c.dataset.ok; c.innerHTML = '<p class="nota">No se han podido cargar los enfrentamientos. Cierra y vuelve a abrir.</p>'; }
+    })) };
   },
 };
-Object.assign(vistas, { mimazo, diario, guias, guia, fichas, duelo, cuenta });
+Object.assign(vistas, { mimazo, diario, guias, guia, fichas, duelo, cuenta, inicio, llevar, empate, tendencias, faltan });
 const PRIVADAS = ['diario'];
 const $cta = document.getElementById('cta'), pintaCuenta = () => { $cta.hidden = !hayNube; $cta.textContent = sesion()?.nombre || 'Entrar'; $cta.title = estadoNube(); $cta.classList.toggle('ojo', /^(No se|Sin|La sesi)/.test(estadoNube())); const e = document.getElementById('est'); if (e) e.textContent = estadoNube(); };
 addEventListener('mesa:nube', pintaCuenta); pintaCuenta();
 
 let turno = 0;
 async function ruta() {
-  const yo = ++turno, [camino, q] = (location.hash.slice(2) || 'meta').split('?'), [s, ...r] = camino.split('/');
+  const yo = ++turno, [camino, q] = (location.hash.slice(2) || 'inicio').split('?'), [s, ...r] = camino.split('/');
   pintaCuenta();
-  const act = { mazo: 'meta', torneo: 'torneos', guia: 'guias', fichas: 'diario', prob: 'mimazo', duelo: 'mimazo', cuenta: '' }[s] ?? s;
+  const act = { mazo: 'meta', torneo: 'torneos', guia: 'guias', fichas: 'diario', prob: 'mimazo', duelo: 'mimazo', tendencias: 'meta', llevar: 'inicio', empate: 'inicio', faltan: 'inicio', cuenta: '' }[s] ?? s;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === `#/${act}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   let h;
-  try { h = await (hayNube && !sesion() && (PRIVADAS.includes(s) || camino.startsWith('guia/mia')) ? vistas.cuenta : Object.hasOwn(vistas, s) ? vistas[s] : vistas.meta)(decodeURIComponent(r.join('/')), new URLSearchParams(q)); }
+  try { h = await (hayNube && !sesion() && (PRIVADAS.includes(s) || camino.startsWith('guia/mia')) ? vistas.cuenta : Object.hasOwn(vistas, s) ? vistas[s] : vistas.inicio)(decodeURIComponent(r.join('/')), new URLSearchParams(q)); }
   catch (e) { h = `<h1>No se pudo abrir</h1><p>${esc(e.message)}</p><p><a href="#/meta">Volver al metajuego</a></p>`; }
   if (yo !== turno) return;
   // Una vista devuelve HTML, o { h, al } con lo que hay que conectar una vez pintada.

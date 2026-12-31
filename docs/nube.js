@@ -122,7 +122,7 @@ export async function cuenta() {
   if (!ses) return { h: `<h1>Entrar</h1><p>Entra para ver tu diario, tus mazos y tus guías. El metajuego y las guías publicadas se ven sin cuenta.</p><form id="fe" class="form"><label>Usuario<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Contraseña<input name="c" type="password" required autocomplete="current-password"></label><p class="mal" role="alert"></p><p><button class="pri">Entrar</button></p></form>`,
     al: v => { v.querySelector('#fe').onsubmit = async e => {
       e.preventDefault(); const f = e.target, b = f.querySelector('button'), er = f.querySelector('.mal'); b.disabled = true; er.textContent = '';
-      try { await entrar(f.u.value, f.c.value); const viejo = tieneAlgo(lee(CLAVE)); if (viejo || location.hash.startsWith('#/cuenta')) location.hash = viejo ? '#/cuenta' : '#/diario'; dispatchEvent(new Event('mesa:repintar')); }
+      try { await entrar(f.u.value, f.c.value); const viejo = tieneAlgo(lee(CLAVE)); if (viejo || location.hash.startsWith('#/cuenta')) location.hash = viejo ? '#/cuenta' : '#/inicio'; dispatchEvent(new Event('mesa:repintar')); }
       catch (x) { er.textContent = x.codigo === 'invalid_credentials' || x.estado === 400 ? 'Usuario o contraseña incorrectos.' : x.estado ? `No se ha podido entrar: ${x.message}` : 'No hay conexión con el servidor.'; b.disabled = false; }
     }; } };
   const viejo = tieneAlgo(lee(CLAVE));

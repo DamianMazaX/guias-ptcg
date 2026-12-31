@@ -1,4 +1,4 @@
-import { esc, datos, pc, fecha, suma, nombre, wr, iconos, rejilla, exportar, botones, opciones, mio, guardarMio, nuevoId, hoy, slugDe } from './comun.js';
+import { esc, datos, pc, fecha, suma, nombre, wr, mejoresPeores, iconos, rejilla, exportar, botones, opciones, mio, guardarMio, nuevoId, hoy, slugDe } from './comun.js';
 import { leerLista, mulligan, ver, algunaPremiada, combo, EFECTOS, sirve, disrupcion, salidasPorDefecto, comoSalida } from './prob.js';
 import { aMapa, identificar, analizar, canon } from './analisis.js';
 import { papeles, arranque } from './partida.js';
@@ -62,9 +62,6 @@ async function analisis(zona, L, C, z, forzado) {
   const usa = (k, lado) => A.cambios.some(c => c[lado] === k);
   const orig = {}; for (const x of L.lista) orig[canon(x.k, C)] ??= x.k;
   const nueva = cadena(Object.fromEntries(Object.entries(A.nueva).map(([k, n]) => [orig[k] || k, n])));
-  const v = M.cruces.online30 ? 'online30' : Object.keys(M.cruces)[0];
-  const cr = Object.entries(M.cruces[v] || {}).filter(([k, r]) => suma(r) >= 30 && k !== 'other' && k !== 'otros').sort((a, b) => b[1][0] / suma(b[1]) - a[1][0] / suma(a[1]));
-  const cruce = l => l.map(([k, r]) => `<li>${esc(nombre(z, k))}: ${w(r)} <small>(${suma(r)} partidas)</small></li>`).join('');
   const agr = {}; for (const [s, e] of A.cambios) { agr[s] = (agr[s] || 0) - 1; agr[e] = (agr[e] || 0) + 1; }
   zona.innerHTML = `
     <label for="arq">Mazo reconocido (parecido con la lista media)</label><select id="arq">${cand.map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(nombre(z, c.id))} (${pc(c.s, 0)})</option>`).join('')}</select>
@@ -78,7 +75,7 @@ async function analisis(zona, L, C, z, forzado) {
       <ul class="motivos">${A.mete.filter(x => usa(x.k, 1)).map(x => motivo(x, 1)).join('')}${A.saca.filter(x => usa(x.k, 0)).map(x => motivo(x, 0)).join('')}</ul>
       <p class="nota">Sale de comparar con ${A.listas} listas. Que una carta aparezca en listas que ganan más no demuestra que gane por ella: influye también quién la juega.</p>
       <details><summary><b>Ver la lista con los cambios</b></summary>${rejilla(nueva, C)}${botones(nueva)}</details>` : '<p>Tu lista ya coincide con el consenso: no veo ningún cambio que los datos respalden.</p>'}
-    ${cr.length > 3 ? `<h2>Enfrentamientos del mazo</h2><div class="dos"><div><h3>Mejores</h3><ul>${cruce(cr.slice(0, 4))}</ul></div><div><h3>Peores</h3><ul>${cruce(cr.slice(-4).reverse())}</ul></div></div>` : ''}
+    ${mejoresPeores(M, z, id)}
     <p><a href="#/mazo/${encodeURIComponent(id)}?v=online30">Ficha completa de ${esc(nombre(z, id))}</a></p>
     <h2>Listas más parecidas</h2>${A.cercanas.map(x => `<details><summary>${x.o} cartas en común${suma(x.r) ? ` · ${x.r.join('-')}` : ''}<small>${x.p}.º de ${x.t[2]} en ${esc(x.t[3])}, ${fecha(x.t[4])}</small></summary>${rejilla(cadena(x.m), C)}${botones(cadena(x.m))}</details>`).join('')}`;
   zona.querySelector('#arr').replaceWith(panelArranque(L, C, T));

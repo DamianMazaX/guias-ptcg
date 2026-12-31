@@ -202,10 +202,10 @@ async function torneos(z, q) {
 async function torneo(id, _, z) {
   const t = T(id); if (!t) throw new Error('Ese torneo no está en este navegador.');
   const ps = mio.partidas.filter(p => p.torneo === id).sort((a, b) => (a.ts || '').localeCompare(b.ts || '')), r = record(ps);
-  const texto = `${t.nombre} (${fecha(t.fecha)})\n${nombre(z, t.mazo)} · ${r.join('-')}${t.puesto ? ` · ${t.puesto}.º${t.jug ? ` de ${t.jug}` : ''}` : ''}\n\n${ps.map(p => `R${p.ronda || '?'} ${p.esp ? ESP[p.esp] : `${p.juegos.map(j => j.r).join('')} ${nombre(z, p.rival)}`}`).join('\n')}`;
+  const texto = `${t.nombre} (${fecha(t.fecha)})\n${t.mazo ? `${nombre(z, t.mazo)} · ` : ''}${r.join('-')}${t.puesto ? ` · ${t.puesto}.º${t.jug ? ` de ${t.jug}` : ''}` : ''}\n\n${ps.map(p => `R${p.ronda || '?'} ${p.esp ? ESP[p.esp] : `${p.juegos.map(j => j.r).join('')} ${nombre(z, p.rival)}`}`).join('\n')}`;
   return { h: `<div class="cabt">${elegidos(t.i, z[t.mazo])}<h1>${esc(t.nombre)}</h1></div><p class="nota">${fecha(t.fecha)} · ${TIPO[t.tipo] || ''}${t.puesto ? ` · ${esc(t.puesto)}.º${t.jug ? ` de ${esc(t.jug)}` : ''}` : ''}</p>
-    <div class="kpi"><div><strong>${r.join('-')}</strong>${esc(nombre(z, t.mazo))}</div><div><strong>${r[0] * 3 + r[2]}</strong>puntos</div></div>
-    <p>${t.tipo !== 'online' ? `<a class="bot" href="#/fichas/${encodeURIComponent(t.mazo)}?t=${encodeURIComponent(id)}">Fichas por rival</a>` : ''}<button id="comp">Compartir</button></p>
+    <div class="kpi"><div><strong>${r.join('-')}</strong>${esc(t.mazo ? nombre(z, t.mazo) : 'mazo sin decidir')}</div><div><strong>${r[0] * 3 + r[2]}</strong>puntos</div></div>
+    <p>${t.tipo !== 'online' && t.mazo ? `<a class="bot" href="#/fichas/${encodeURIComponent(t.mazo)}?t=${encodeURIComponent(id)}">Fichas por rival</a>` : ''}<a class="bot" href="#/empate?t=${encodeURIComponent(id)}">¿Puedo empatar?</a><button id="comp">Compartir</button></p>
     <div id="ronda"></div>${ps.length ? '<h2>Rondas</h2>' : ''}
     ${ps.map(p => `<a class="ronda r${resultado(p)}" href="#/diario/partida/${esc(p.id)}"><b>${esc(p.ronda || '–')}</b>${elegidos(p.ri, z[p.rival])}<span>${esc(p.esp ? ESP[p.esp] : nombre(z, p.rival) || 'Rival sin apuntar')}${p.notas ? `<small>${esc(p.notas)}</small>` : ''}</span><strong>${p.esp ? '' : p.juegos.map(j => j.r).join('')}</strong></a>`).join('')}
     ${t.notas ? `<h2>Notas</h2><p class="notas">${esc(t.notas)}</p>` : ''}
@@ -288,6 +288,8 @@ async function copia(z) {
           mio[k].push(x); n++;
         }
         mio.ajustes.nombres = [...new Set([...(mio.ajustes.nombres || []), ...(d.ajustes?.nombres || [])])];
+        for (const [k, c] of Object.entries(d.ajustes?.col || {})) if (Number.isInteger(c) && c > 0 && c < 100) (mio.ajustes.col ??= {})[k] = Math.max(mio.ajustes.col[k] || 0, c);
+        if (typeof d.ajustes?.apodo === 'string') mio.ajustes.apodo ||= d.ajustes.apodo.slice(0, 30);
         for (const [k, t] of Object.entries(d.textos || {})) if (typeof t === 'string') await textos.poner(k, t);
         if (guardarMio()) msg(`Copia cargada: ${n} elementos nuevos.`);
       } catch { msg('Ese archivo no es una copia de esta web.'); }

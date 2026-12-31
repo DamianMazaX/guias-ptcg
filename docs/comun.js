@@ -9,6 +9,15 @@ export const VENT = { online7: 'Online 7 días', online14: 'Online 14 días', on
 export const iconos = m => `<span class="ic" aria-hidden="true">${(m?.i || []).slice(0, 2).map(i => `<img src="https://r2.limitlesstcg.net/pokemon/gen9/${encodeURIComponent(i)}.png" alt="" loading="lazy">`).join('')}</span>`;
 export const nombre = (z, id) => z[id]?.n || id;
 export const wr = r => { const n = suma(r); if (!n) return '<span class="poco">–</span>'; const w = r[0] / n; return `<strong class="${n < 30 ? 'poco' : w >= .53 ? 'bien' : w <= .47 ? 'mal' : ''}">${pc(w)}</strong>`; };
+/** Mejores y peores cruces de un mazo (M = m/<mazo>.json), solo con 30 partidas o más. Si el periodo pedido no llega, usa los 30 días. */
+export function mejoresPeores(M, z, id, v = 'online30', n = 'h2') {
+  const saca = k => Object.entries(M?.cruces?.[k] || {}).filter(([r, x]) => r !== 'other' && r !== 'otros' && suma(x) >= 30).sort((a, b) => b[1][0] / suma(b[1]) - a[1][0] / suma(a[1]));
+  let l = saca(v); if (l.length < 4) { v = 'online30'; l = saca(v); }
+  const s = n === 'h2' ? 'h3' : 'h4', t = `<${n}>Mejores y peores enfrentamientos</${n}>`, k = Math.min(4, Math.floor(l.length / 2));
+  if (!k) return `${t}<p class="nota">Todavía no hay partidas suficientes: hacen falta al menos dos rivales con 30 partidas en los últimos 30 días.</p>`;
+  const ul = a => `<ul>${a.map(([r, x]) => `<li><a href="#/mazo/${encodeURIComponent(r)}?v=${v}">${esc(nombre(z, r))}</a>: ${wr(x)} <small>(${suma(x)} partidas)</small></li>`).join('')}</ul>`;
+  return `${t}<div class="dos cruz"><div><${s}>Mejores</${s}>${ul(l.slice(0, k))}</div><div><${s}>Peores</${s}>${ul(l.slice(-k).reverse())}</div></div><p class="nota">Datos de ${esc(nombre(z, id))} en general, no de una lista concreta: ${VENT[v].toLowerCase()}, rivales con 30 partidas o más. Con menos de 100, el margen pasa de 10 puntos.</p>`;
+}
 export const seg = (act, url, claves = Object.keys(VENT)) => `<div class="seg">${claves.map(k => `<a href="${url(k)}" ${k === act ? 'aria-current="true"' : ''}>${VENT[k]}</a>`).join('')}</div>`;
 export const partes = l => (l || '').split(',').filter(Boolean).map(x => { const i = x.indexOf(' '); return [Number(x.slice(0, i)), x.slice(i + 1)]; });
 

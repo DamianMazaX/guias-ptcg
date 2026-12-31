@@ -4,9 +4,11 @@ Espacio para analizar mazos competitivos de **Pokémon TCG (físico / PTCG Live,
 
 ## Piezas
 - `scripts/sync.mjs`: baja torneos de Limitless (online de 100+ jugadores, 30 días; presenciales, 60 días) y cartas de TCGdex a `docs/data/`. Es incremental. Límite de Limitless: 50 peticiones cada 5 min (el script espera solo).
+- `scripts/derivados.mjs` (tras `sync`): `data/cruces.json` y `data/tendencias.json`. `scripts/eventos.mjs`: agenda pública de OnyxTCG a `data/eventos.json`; su API no está documentada ni deja leerla desde el navegador, así que una pasada al día y, si falla, se queda la última. Nunca guardar sesiones de Onyx ni quién va inscrito.
 - `scripts/ptcg.mjs`: consultas `meta`, `mazo`, `carta`, `prob`, `comparar`. Ejecutarlo sin argumentos muestra el uso.
 - `docs/`: web móvil (GitHub Pages). `docs/prob.js` es el único motor de probabilidad, compartido con la CLI; tras tocarlo, `node scripts/test-prob.mjs`.
   - `comun.js` utilidades y almacén local, `app.js` meta/torneos/rutas, `mimazo.js` importador, manos y probabilidad, `analisis.js` reconocimiento y propuestas (sin DOM), `diario.js` partidas y torneos, `live.js` lector de registros de TCG Live, `guias.js` guías, `fichas.js` fichas por rival para presenciales (`#/fichas/<mazo>`).
+  - `inicio.js` portada por persona (`#/inicio`), `herramientas.js` vistas `llevar`, `empate`, `tendencias` y `faltan`, `consejo.js` sus cuentas (sin DOM). La colección de cartas y el saludo van en `mio.ajustes` (`col`, `apodo`).
   - `estilo.css`: tema Pokédex propio (carcasa roja, lente, pantalla con marco), claro y oscuro. Inspirado en un diseño ajeno: no copiar sus gráficos.
   - Disrupción en `prob.js`: `EFECTOS`, `disrupcion`, `salidasPorDefecto`. `y: 1` en `cartas.json` = Pokémon Incoloro con habilidad (lo anula la Torre del Team Rocket).
   - `nube.js` cuentas y sincronización con Supabase (`config.js` vacío = solo navegador; esquema en `supabase/esquema.sql`). Una fila por partida, torneo, mazo o guía; la copia local permite apuntar sin cobertura. En `config.js` solo la clave publishable, nunca la secret.
@@ -15,7 +17,7 @@ Espacio para analizar mazos competitivos de **Pokémon TCG (físico / PTCG Live,
   - `scripts/juego.mjs` (tras `sync`) genera `data/juego.json` (PS, ataques, costes) y corrige en `cartas.json` las fases que TCGdex trae mal, comprobándolas en Limitless (`scripts/fases.json`).
   - `partida.js`: solo reparto de manos (mulligan y manos rotas) para «Mi mazo».
   - Diario, mazos y guías propias viven en `localStorage` (`mesa.v1`, o `mesa.u.<id>` con cuenta) e IndexedDB: no cambiar esas claves sin migrar, o los usuarios pierden sus datos. Todo texto externo pasa por `esc()`.
-  - Al tocar JS/CSS, subir el número de `N` en `docs/sw.js`. Tests: `test-prob`, `test-live`, `test-analisis`, `test-azar`, `test-lineas`, `test-partida`, `test-motor`.
+  - Al tocar JS/CSS, subir el número de `N` en `docs/sw.js`. Tests: `test-prob`, `test-live`, `test-analisis`, `test-azar`, `test-lineas`, `test-partida`, `test-consejo`, `test-motor`.
   - El repositorio es público: nunca claves, correos ni datos personales.
 - `transcripciones/`: textos de vídeos de YouTube. Material ajeno: no se publica ni se copia en las guías; se resume con palabras propias y se enlaza el vídeo. Lo mismo con guías de pago (Metafy).
 - `listas/`: listas de prueba en formato PTCG Live.
