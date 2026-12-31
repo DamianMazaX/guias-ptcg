@@ -303,10 +303,29 @@ function agregar() {
   console.log(`Listo: ${completos.length} torneos, ${Object.keys(fichas).length} mazos`);
 }
 
+// Nombres de sprite que existen en Limitless, para el selector de la web.
+async function sprites() {
+  const S = leer('sprites.json', { ok: [], no: [] }), quiero = new Set(Object.values(leer('mazos.json', {})).flatMap(m => m.i || []));
+  const REG = { Alolan: 'alola', Galarian: 'galar', Hisuian: 'hisui', Paldean: 'paldea' };
+  for (const c of Object.values(cartas)) {
+    if (c.c !== 'P') continue;
+    let n = c.en.replace(/’/g, "'").replace(/^(Team Rocket|[A-Z][\w.]*( [A-Z]\w*)?)'s? /, '').replace(/ ex$/i, ''), fin = '';
+    if (n.startsWith('Mega ')) { n = n.slice(5); const xy = / ([XY])$/.exec(n); fin = '-mega' + (xy ? `-${xy[1].toLowerCase()}` : ''); if (xy) n = n.slice(0, -2); }
+    for (const [k, v] of Object.entries(REG)) if (n.startsWith(`${k} `)) { n = n.slice(k.length + 1); fin = `-${v}`; }
+    n = n.replace(/^(Teal|Wellspring|Hearthflame|Cornerstone) Mask Ogerpon/, (_, m) => (m === 'Teal' ? 'ogerpon' : `ogerpon-${m}`)).replace(/^Bloodmoon Ursaluna/, 'ursaluna-bloodmoon');
+    quiero.add(n.normalize('NFD').replace(/[\u0300-\u036f.':]/g, '').trim().toLowerCase().replace(/\s+/g, '-') + fin);
+  }
+  const cola = [...quiero].filter(x => x && !S.ok.includes(x) && !S.no.includes(x));
+  await Promise.all(Array.from({ length: 8 }, async () => { while (cola.length) { const x = cola.pop(), r = await fetch(`https://r2.limitlesstcg.net/pokemon/gen9/${encodeURIComponent(x)}.png`, { method: 'HEAD' }).catch(() => null); if (r?.ok) S.ok.push(x); else if (r?.status === 404) S.no.push(x); } }));
+  S.ok.sort(); S.no.sort(); guardar('sprites.json', S);
+  console.log(`Sprites: ${S.ok.length}, sin imagen: ${S.no.length}`);
+}
+
 if (!process.argv.includes('--solo-agregar')) {
   for (const f of [presencial, online]) await f().catch(e => aviso(`${f.name}: ${e.message}`));
 }
 await completarCartas();
+await sprites().catch(e => aviso(`sprites: ${e.message}`));
 agregar();
 if (avisos.length) console.log(`${avisos.length} avisos`);
 if (!torneos.size) process.exit(1);

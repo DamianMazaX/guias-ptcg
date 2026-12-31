@@ -11,7 +11,7 @@ export async function guias(sub, q) {
   const [g, z] = await Promise.all([datos('guias/index.json'), datos('data/mazos.json')]);
   return { h: `<h1>Guías</h1><p><a class="bot" href="#/guias/nueva">Crear guía desde transcripciones</a></p>
     <h2>Publicadas</h2>${g.map(x => fila(`#/guia/${encodeURIComponent(x.slug)}`, x.titulo, x.resumen, x.fecha)).join('') || '<p>Todavía no hay ninguna guía publicada para todos.</p>'}
-    <h2>Mis guías</h2><p class="nota">Solo se ven en este navegador.</p>${mio.guias.map(x => fila(`#/guia/mia/${encodeURIComponent(x.id)}`, x.titulo, x.md ? nombre(z, x.mazo) : 'Pendiente de escribir', x.fecha)).join('') || '<p>No has creado ninguna.</p>'}` };
+    <h2>Mis guías</h2><p class="nota">Solo las ves tú.</p>${mio.guias.map(x => fila(`#/guia/mia/${encodeURIComponent(x.id)}`, x.titulo, x.md ? nombre(z, x.mazo) : 'Pendiente de escribir', x.fecha)).join('') || '<p>No has creado ninguna.</p>'}` };
 }
 
 // Bloques que una guía puede incluir en una línea propia: {{lista}}, {{inicios}}, {{disrupcion}}, {{cruces}} y {{cartas TWM-130 JTG-24}}. En el texto, [[TWM-130]] enlaza una carta.

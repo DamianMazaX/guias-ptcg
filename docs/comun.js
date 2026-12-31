@@ -46,11 +46,18 @@ export const nuevoId = () => Date.now().toString(36) + Math.random().toString(36
 export async function copiar(t, b) { const a = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => { b.textContent = a; }, 1600); }
 export function descargar(nombre, texto, tipo = 'application/json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
-// ---------- Datos personales: solo en este navegador, nunca se envían ----------
-const CLAVE = 'mesa.v1', VACIO = { mazos: [], torneos: [], partidas: [], guias: [], ajustes: {} };
-export const mio = (() => { try { return { ...VACIO, ...JSON.parse(localStorage.getItem(CLAVE)) }; } catch { return structuredClone(VACIO); } })();
+// ---------- Datos personales: copia de trabajo del navegador; nube.js la sincroniza con la cuenta ----------
+export const CLAVE = 'mesa.v1', mio = {};
+let clave;
+/** Cambia de almacén: 'mesa.v1' sin cuentas, 'mesa.u.<id>' con sesión, null sin sesión. */
+export function usarAlmacen(k) {
+  clave = k; let d = {}; try { d = (k && JSON.parse(localStorage.getItem(k))) || {}; } catch { /* copia ilegible */ }
+  Object.assign(mio, { mazos: [], torneos: [], partidas: [], guias: [], ajustes: {} }, d);
+}
+usarAlmacen(CLAVE);
 export function guardarMio() {
-  try { localStorage.setItem(CLAVE, JSON.stringify(mio)); navigator.storage?.persist?.(); return true; }
+  if (!clave) { alert('Entra con tu cuenta para guardar.'); location.hash = '#/cuenta'; return false; }
+  try { localStorage.setItem(clave, JSON.stringify(mio)); navigator.storage?.persist?.(); dispatchEvent(new Event('mesa:guardado')); return true; }
   catch { alert('No se ha podido guardar: el navegador no deja espacio. Descarga una copia desde Diario → Copia.'); return false; }
 }
 // Los registros de Live y las transcripciones ocupan mucho: van a IndexedDB.

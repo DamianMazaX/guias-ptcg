@@ -1,6 +1,8 @@
 import { esc, datos, pc, fecha, suma, nombre, iconos, opciones, listaMazos, slugDe, mio, guardarMio, textos, hoy, nuevoId, copiar, descargar } from './comun.js';
 import { leerLive } from './live.js';
 import { identificarVistas } from './analisis.js';
+import { elegidos, selectorSprites } from './sprites.js';
+import { hayNube } from './nube.js';
 
 const SUB = { '': 'Resumen', live: 'TCG Live', torneos: 'Torneos', partidas: 'Partidas', copia: 'Copia' };
 const CANAL = { live: 'TCG Live', presencial: 'Presencial', otro: 'Otro online' };
@@ -25,7 +27,7 @@ const version = id => mio.mazos.find(m => m.id === id)?.nombre;
 const tabla = (cab, filas) => `<div class="tabla"><table><tr>${cab.map((c, i) => `<th class="${i ? 'num' : ''}">${c}</th>`).join('')}</tr>${filas.map(f => `<tr>${f.map((c, i) => `<td class="${i ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const marca = r => `<span class="res r${r}">${{ V: 'Victoria', D: 'Derrota', E: 'Empate' }[r]}</span>`;
 
-const filaP = (p, z) => `<a class="fila" href="#/diario/partida/${esc(p.id)}">${iconos(z[p.rival])}<div><b>${p.esp && !p.rival ? ESP[p.esp] : `contra ${esc(nombre(z, p.rival) || 'rival sin apuntar')}`}</b><small>${esc(nombre(z, p.mazo))} · ${fecha(p.fecha)}${T(p.torneo) ? ` · ${esc(T(p.torneo).nombre)}` : ''}${p.ronda ? `, ronda ${esc(p.ronda)}` : ''}</small></div><div class="num">${marca(resultado(p))}<small>${p.esp ? '' : p.juegos.map(j => j.r).join('')}</small></div></a>`;
+const filaP = (p, z) => `<a class="fila" href="#/diario/partida/${esc(p.id)}">${elegidos(p.ri, z[p.rival])}<div><b>${p.esp && !p.rival ? ESP[p.esp] : `contra ${esc(nombre(z, p.rival) || 'rival sin apuntar')}`}</b><small>${esc(nombre(z, p.mazo))} · ${fecha(p.fecha)}${T(p.torneo) ? ` · ${esc(T(p.torneo).nombre)}` : ''}${p.ronda ? `, ronda ${esc(p.ronda)}` : ''}</small></div><div class="num">${marca(resultado(p))}<small>${p.esp ? '' : p.juegos.map(j => j.r).join('')}</small></div></a>`;
 
 // ---------- Rutas ----------
 export async function diario(resto, q) {
@@ -135,7 +137,7 @@ function formulario(p, z) {
     <div class="dos"><div><label>Torneo<select name="torneo"><option value="">Partida suelta</option>${opciones(Object.fromEntries(mio.torneos.map(t => [t.id, t.nombre])), p.torneo)}</select></label></div><div><label>Ronda<input name="ronda" value="${esc(p.ronda)}" maxlength="12" placeholder="1, Top 8…"></label></div></div>
     <label>Mi mazo<input name="mazo" list="dl-mazos" value="${esc(p.mazo ? nombre(z, p.mazo) : '')}" required autocomplete="off"></label>
     ${mio.mazos.length ? `<label>Versión de mi lista<select name="version"><option value="">Sin indicar</option>${opciones(Object.fromEntries(mio.mazos.map(m => [m.id, m.nombre])), p.version)}</select></label>` : ''}
-    <label>Mazo rival<input name="rival" list="dl-mazos" value="${esc(p.rival ? nombre(z, p.rival) : '')}" autocomplete="off"></label>
+    <label>Mazo rival<input name="rival" list="dl-mazos" value="${esc(p.rival ? nombre(z, p.rival) : '')}" autocomplete="off"></label><div id="spr"></div>
     <label>Tipo<select name="esp">${opciones(ESP, p.esp)}</select></label>
     <fieldset><legend>Resultado <select name="bo" aria-label="Formato">${opciones({ 1: 'Al mejor de 1', 3: 'Al mejor de 3' }, p.bo || 3)}</select></legend>
       ${[0, 1, 2].map(i => `<div class="juego" data-i="${i}"><b>J${i + 1}</b><select name="r${i}" aria-label="Resultado del juego ${i + 1}">${opciones({ '': 'Sin jugar', V: 'Victoria', D: 'Derrota', E: 'Empate' }, j(i).r)}</select><select name="s${i}" aria-label="Quién empieza el juego ${i + 1}">${opciones({ '': '¿Quién empieza?', yo: 'Empiezo yo', rival: 'Empieza el rival' }, j(i).sale)}</select></div>`).join('')}</fieldset>
@@ -146,13 +148,14 @@ function formulario(p, z) {
 function conectarForm(v, z, p, antes) {
   const f = v.querySelector('#fp'), ver = () => { f.querySelectorAll('.juego').forEach(d => { d.hidden = !!f.esp.value || Number(d.dataset.i) >= Number(f.bo.value); }); };
   f.bo.onchange = f.esp.onchange = ver; ver();
+  const S = selectorSprites(f.querySelector('#spr'), p.ri), sug = () => S.sugiere(z[slugDe(z, f.rival.value)]?.i); f.rival.oninput = sug; sug();
   f.onsubmit = async e => {
     e.preventDefault();
     const d = new FormData(f), bo = Number(d.get('bo')), err = f.querySelector('#ferr'), esp = d.get('esp');
     const juegos = esp ? [] : [0, 1, 2].slice(0, bo).map(i => ({ r: d.get(`r${i}`), sale: d.get(`s${i}`) })).filter(j => j.r);
     if (!esp && !juegos.length) { err.textContent = 'Falta el resultado del primer juego.'; return; }
     if (!esp && !d.get('rival').trim()) { err.textContent = 'Falta el mazo rival.'; return; }
-    const n = { ...p, id: p.id || nuevoId(), ts: p.ts || new Date().toISOString(), fecha: d.get('fecha'), canal: d.get('canal'), torneo: d.get('torneo'), ronda: d.get('ronda').trim(), mazo: slugDe(z, d.get('mazo')), version: d.get('version') || '', rival: slugDe(z, d.get('rival')), esp, bo, juegos, causas: d.getAll('causas'), notas: d.get('notas').trim() };
+    const n = { ...p, id: p.id || nuevoId(), ts: p.ts || new Date().toISOString(), fecha: d.get('fecha'), canal: d.get('canal'), torneo: d.get('torneo'), ronda: d.get('ronda').trim(), mazo: slugDe(z, d.get('mazo')), version: d.get('version') || '', rival: slugDe(z, d.get('rival')), ri: S.valor(), esp, bo, juegos, causas: d.getAll('causas'), notas: d.get('notas').trim() };
     try { await antes?.(n); } catch { err.textContent = 'El navegador no ha dejado guardar el registro (¿modo privado?).'; return; }
     mio.partidas = [...mio.partidas.filter(x => x.id !== n.id), n];
     if (guardarMio()) { const a = n.torneo ? `#/diario/torneo/${n.torneo}` : `#/diario/partida/${n.id}`; location.hash = a; }
@@ -183,16 +186,16 @@ async function torneos(z, q) {
   const e = T(q.get('e')), f = q.get('f') || '', l = [...mio.torneos].sort((a, b) => b.fecha.localeCompare(a.fecha)).filter(t => !f || t.tipo === f);
   const usados = Object.fromEntries(Object.entries(TIPO).filter(([k]) => mio.torneos.some(t => t.tipo === k)));
   return { h: `<details ${e || !mio.torneos.length ? 'open' : ''}><summary><b>${e ? 'Editar torneo' : 'Nuevo torneo'}</b></summary>${listaMazos(z)}<form id="ft" class="form">
-      <label>Nombre<input name="nombre" value="${esc(e?.nombre)}" required maxlength="80" placeholder="Regional de Sevilla"></label>
+      <label>Nombre<input name="nombre" value="${esc(e?.nombre)}" required maxlength="80" placeholder="Regional de Sevilla"></label><div id="spr"></div>
       <div class="dos"><div><label>Fecha<input type="date" name="fecha" value="${esc(e?.fecha || hoy())}" required></label></div><div><label>Tipo<select name="tipo">${opciones(TIPO, e?.tipo || 'cup')}</select></label></div></div>
       <label>Mazo<input name="mazo" list="dl-mazos" value="${esc(e?.mazo ? nombre(z, e.mazo) : '')}" autocomplete="off"></label>
       ${mio.mazos.length ? `<label>Versión de mi lista<select name="version"><option value="">Sin indicar</option>${opciones(Object.fromEntries(mio.mazos.map(m => [m.id, m.nombre])), e?.version)}</select></label>` : ''}
       <div class="dos"><div><label>Puesto final<input name="puesto" type="number" min="1" inputmode="numeric" value="${esc(e?.puesto)}"></label></div><div><label>Jugadores<input name="jug" type="number" min="2" inputmode="numeric" value="${esc(e?.jug)}"></label></div></div>
       <label>Notas<textarea name="notas" class="corta">${esc(e?.notas)}</textarea></label><p><button class="pri">Guardar torneo</button></p></form></details>
     ${Object.keys(usados).length > 1 ? `<div class="seg"><a href="#/diario/torneos" ${f ? '' : 'aria-current="true"'}>Todos</a>${Object.entries(usados).map(([k, n]) => `<a href="#/diario/torneos?f=${k}" ${k === f ? 'aria-current="true"' : ''}>${n}</a>`).join('')}</div>` : ''}
-    ${l.map(t => { const ps = mio.partidas.filter(p => p.torneo === t.id); return `<a class="fila" href="#/diario/torneo/${esc(t.id)}">${iconos(z[t.mazo])}<div><b>${esc(t.nombre)}</b><small>${fecha(t.fecha)} · ${TIPO[t.tipo] || ''}${t.puesto ? ` · ${esc(t.puesto)}.º${t.jug ? ` de ${esc(t.jug)}` : ''}` : ''}</small></div><div class="num"><strong>${record(ps).join('-')}</strong></div></a>`; }).join('')}`,
-  al: v => { v.querySelector('#ft').onsubmit = ev => {
-    ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target)), n = { ...e, ...d, id: e?.id || nuevoId(), nombre: d.nombre.trim(), mazo: slugDe(z, d.mazo) };
+    ${l.map(t => { const ps = mio.partidas.filter(p => p.torneo === t.id); return `<a class="fila" href="#/diario/torneo/${esc(t.id)}">${elegidos(t.i, z[t.mazo])}<div><b>${esc(t.nombre)}</b><small>${fecha(t.fecha)} · ${TIPO[t.tipo] || ''}${t.puesto ? ` · ${esc(t.puesto)}.º${t.jug ? ` de ${esc(t.jug)}` : ''}` : ''}</small></div><div class="num"><strong>${record(ps).join('-')}</strong>${t.curso ? `<small>R${esc(t.curso.ronda)} en juego</small>` : ''}</div></a>`; }).join('')}`,
+  al: v => { const ft = v.querySelector('#ft'), S = selectorSprites(v.querySelector('#spr'), e?.i), sug = () => S.sugiere(z[slugDe(z, ft.mazo.value)]?.i); ft.mazo.oninput = sug; sug(); ft.onsubmit = ev => {
+    ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target)), n = { ...e, ...d, id: e?.id || nuevoId(), nombre: d.nombre.trim(), mazo: slugDe(z, d.mazo), i: S.valor() };
     mio.torneos = [...mio.torneos.filter(t => t.id !== n.id), n]; if (guardarMio()) location.hash = `#/diario/torneo/${n.id}`;
   }; } };
 }
@@ -200,13 +203,15 @@ async function torneo(id, _, z) {
   const t = T(id); if (!t) throw new Error('Ese torneo no está en este navegador.');
   const ps = mio.partidas.filter(p => p.torneo === id).sort((a, b) => (a.ts || '').localeCompare(b.ts || '')), r = record(ps);
   const texto = `${t.nombre} (${fecha(t.fecha)})\n${nombre(z, t.mazo)} · ${r.join('-')}${t.puesto ? ` · ${t.puesto}.º${t.jug ? ` de ${t.jug}` : ''}` : ''}\n\n${ps.map(p => `R${p.ronda || '?'} ${p.esp ? ESP[p.esp] : `${p.juegos.map(j => j.r).join('')} ${nombre(z, p.rival)}`}`).join('\n')}`;
-  return { h: `<h1>${esc(t.nombre)}</h1><p class="nota">${fecha(t.fecha)} · ${TIPO[t.tipo] || ''}${t.puesto ? ` · ${esc(t.puesto)}.º${t.jug ? ` de ${esc(t.jug)}` : ''}` : ''}</p>
+  return { h: `<div class="cabt">${elegidos(t.i, z[t.mazo])}<h1>${esc(t.nombre)}</h1></div><p class="nota">${fecha(t.fecha)} · ${TIPO[t.tipo] || ''}${t.puesto ? ` · ${esc(t.puesto)}.º${t.jug ? ` de ${esc(t.jug)}` : ''}` : ''}</p>
     <div class="kpi"><div><strong>${r.join('-')}</strong>${esc(nombre(z, t.mazo))}</div><div><strong>${r[0] * 3 + r[2]}</strong>puntos</div></div>
-    <p><a class="bot" href="#/diario/nueva?t=${esc(id)}">Añadir ronda ${ps.length + 1}</a>${t.tipo !== 'online' ? `<a class="bot" href="#/fichas/${encodeURIComponent(t.mazo)}?t=${encodeURIComponent(id)}">Fichas por rival</a>` : ''}<button id="comp">Compartir</button></p>
-    ${ps.map(p => `<a class="ronda r${resultado(p)}" href="#/diario/partida/${esc(p.id)}"><b>${esc(p.ronda || '–')}</b>${iconos(z[p.rival])}<span>${esc(p.esp ? ESP[p.esp] : nombre(z, p.rival))}</span><strong>${p.esp ? '' : p.juegos.map(j => j.r).join('')}</strong></a>`).join('')}
+    <p>${t.tipo !== 'online' ? `<a class="bot" href="#/fichas/${encodeURIComponent(t.mazo)}?t=${encodeURIComponent(id)}">Fichas por rival</a>` : ''}<button id="comp">Compartir</button></p>
+    <div id="ronda"></div>${ps.length ? '<h2>Rondas</h2>' : ''}
+    ${ps.map(p => `<a class="ronda r${resultado(p)}" href="#/diario/partida/${esc(p.id)}"><b>${esc(p.ronda || '–')}</b>${elegidos(p.ri, z[p.rival])}<span>${esc(p.esp ? ESP[p.esp] : nombre(z, p.rival) || 'Rival sin apuntar')}${p.notas ? `<small>${esc(p.notas)}</small>` : ''}</span><strong>${p.esp ? '' : p.juegos.map(j => j.r).join('')}</strong></a>`).join('')}
     ${t.notas ? `<h2>Notas</h2><p class="notas">${esc(t.notas)}</p>` : ''}
     <p style="margin-top:24px"><a class="bot" href="#/diario/torneos?e=${esc(id)}">Editar torneo</a><button id="del">Borrar torneo</button></p>`,
   al: v => {
+    rondaEnJuego(v.querySelector('#ronda'), t, ps, z);
     v.querySelector('#comp').onclick = async e => { const b = e.target; if (navigator.share) { try { await navigator.share({ title: t.nombre, text: texto }); } catch { /* cancelado */ } } else copiar(texto, b); };
     v.querySelector('#del').onclick = () => { if (!confirm('¿Borrar el torneo? Sus partidas se conservan como sueltas.')) return; mio.torneos = mio.torneos.filter(x => x.id !== id); mio.partidas.forEach(p => { if (p.torneo === id) p.torneo = ''; }); guardarMio(); location.hash = '#/diario/torneos'; };
   } };
@@ -217,11 +222,53 @@ async function partidas(z, q) {
     al: v => { v.querySelector('#fb').onsubmit = e => { e.preventDefault(); location.hash = `#/diario/partidas?b=${encodeURIComponent(e.target.b.value)}`; }; } };
 }
 
+// ---------- Ronda en juego ----------
+// Se guarda a cada toque en t.curso; al cerrarla pasa a ser una partida normal.
+async function rondaEnJuego(d, t, ps, z) {
+  const M = await datos('data/meta.json').catch(() => null); if (!d.isConnected) return;
+  const top = (M?.ventanas[t.tipo === 'online' ? 'online14' : 'presencial'].mazos || []).filter(m => !['other', 'otros'].includes(m.id)).slice(0, 12).map(m => m.id);
+  const sig = () => { const n = Math.max(0, ...ps.map(p => parseInt(p.ronda, 10) || 0)); return String(Math.max(n, ps.length) + 1); };
+  const guarda = () => { mio.torneos = mio.torneos.map(x => (x.id === t.id ? t : x)); return guardarMio(); };
+  if (!t.curso) {
+    d.innerHTML = `<p><button class="pri" id="emp">Empezar ronda ${sig()}</button><a class="bot" href="#/diario/nueva?t=${esc(t.id)}">Añadir a posteriori</a></p>`;
+    d.querySelector('#emp').onclick = () => { t.curso = { ronda: sig(), rival: '', ri: [], bo: Number(t.bo) || 3, juegos: [{}, {}, {}], notas: '', ts: new Date().toISOString() }; if (guarda()) rondaEnJuego(d, t, ps, z); };
+    return;
+  }
+  const c = t.curso;
+  d.innerHTML = `<form class="enjuego form">${listaMazos(z)}<h2>Ronda <input name="ronda" value="${esc(c.ronda)}" maxlength="12" aria-label="Número de ronda"> en juego</h2><div class="cara" id="cara"></div>
+    <div class="rapidos">${top.map(k => `<button type="button" data-m="${esc(k)}" title="${esc(nombre(z, k))}" aria-label="${esc(nombre(z, k))}">${iconos(z[k])}</button>`).join('')}</div>
+    <label>Mazo rival<input name="rival" list="dl-mazos" autocomplete="off" value="${esc(c.rival ? nombre(z, c.rival) : '')}" placeholder="Toca un sprite o escribe"></label><div id="spr"></div>
+    <label>Formato<select name="bo">${opciones({ 1: 'Al mejor de 1', 3: 'Al mejor de 3' }, c.bo)}</select></label><div id="js"></div>
+    <label>Qué va pasando<textarea name="notas" class="corta" placeholder="Salgo segundo, mulligan del rival, Blaziken premiado…">${esc(c.notas)}</textarea></label>
+    <p class="mal" id="er" role="alert"></p><p><button class="pri">Cerrar ronda</button><button type="button" id="empate">Empate pactado</button><button type="button" id="bye">Bye</button><button type="button" id="quita">Descartar</button></p></form>`;
+  const f = d.querySelector('form'), $ = s => d.querySelector(s);
+  const S = selectorSprites($('#spr'), c.ri, i => { c.ri = i; guarda(); cara(); });
+  const cara = () => { S.sugiere(z[c.rival]?.i); const g = x => c.juegos.slice(0, c.bo).filter(j => j.r === x).length; $('#cara').innerHTML = `<div>${elegidos(t.i, z[t.mazo])}<small>Tú</small></div><strong>${g('V')}-${g('D')}${g('E') ? `-${g('E')}` : ''}</strong><div>${elegidos(c.ri, z[c.rival])}<small>${esc(nombre(z, c.rival) || 'Rival')}</small></div>`; d.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === c.rival)); };
+  const juegos = () => {
+    const sobra = i => c.bo === 3 && i === 2 && c.juegos[0].r && c.juegos[0].r === c.juegos[1].r && c.juegos[0].r !== 'E' && !c.juegos[2].r;
+    $('#js').innerHTML = [0, 1, 2].slice(0, c.bo).filter(i => !sobra(i)).map(i => `<div class="jg"><b>Juego ${i + 1}</b><div>${Object.entries({ V: 'Gano', D: 'Pierdo', E: 'Empate' }).map(([k, n]) => `<button type="button" class="b${k}" data-j="${i}" data-r="${k}" aria-pressed="${c.juegos[i].r === k}">${n}</button>`).join('')}</div><div>${Object.entries({ yo: 'Salgo primero', rival: 'Sale el rival' }).map(([k, n]) => `<button type="button" data-j="${i}" data-s="${k}" aria-pressed="${c.juegos[i].sale === k}">${n}</button>`).join('')}</div></div>`).join('');
+  };
+  $('#js').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; const j = c.juegos[b.dataset.j]; if (b.dataset.r) j.r = j.r === b.dataset.r ? '' : b.dataset.r; else j.sale = j.sale === b.dataset.s ? '' : b.dataset.s; guarda(); juegos(); cara(); };
+  $('.rapidos').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; c.rival = b.dataset.m; f.rival.value = nombre(z, c.rival); guarda(); cara(); };
+  f.oninput = e => { const n = e.target.name; if (!n) return; if (n === 'rival') c.rival = slugDe(z, f.rival.value); else if (n === 'bo') { c.bo = Number(f.bo.value); juegos(); } else c[n] = e.target.value; clearTimeout(f.t); f.t = setTimeout(guarda, 400); cara(); };
+  const cierra = esp => {
+    clearTimeout(f.t); const js = esp ? [] : c.juegos.slice(0, c.bo).filter(j => j.r).map(j => ({ r: j.r, sale: j.sale || '' }));
+    if (!esp && !js.length) { $('#er').textContent = 'Marca antes cómo ha acabado algún juego.'; return; }
+    if (!esp && !c.rival) { $('#er').textContent = 'Falta el mazo rival.'; return; }
+    mio.partidas = [...mio.partidas, { id: nuevoId(), ts: c.ts, fecha: t.fecha, canal: t.tipo === 'online' ? 'otro' : 'presencial', torneo: t.id, ronda: c.ronda.trim(), mazo: t.mazo, version: t.version || '', rival: esp === 'bye' ? '' : c.rival, ri: esp === 'bye' ? [] : c.ri, esp: esp || '', bo: c.bo, juegos: js, causas: [], notas: c.notas.trim() }];
+    delete t.curso; if (guarda()) dispatchEvent(new Event('mesa:repintar'));
+  };
+  f.onsubmit = e => { e.preventDefault(); cierra(''); };
+  $('#empate').onclick = () => cierra('id'); $('#bye').onclick = () => cierra('bye');
+  $('#quita').onclick = () => { if (!confirm('¿Descartar lo apuntado de esta ronda?')) return; clearTimeout(f.t); delete t.curso; guarda(); rondaEnJuego(d, t, ps, z); };
+  juegos(); cara();
+}
+
 // ---------- Copia ----------
 async function copia(z) {
-  return { h: `<p>El diario, tus mazos y tus guías viven solo en este navegador. Descarga una copia de vez en cuando y para pasarlos a otro móvil u ordenador: allí, elige «Cargar copia» y se juntan sin duplicar.</p>
+  return { h: `<p>${hayNube ? 'Tus datos están en tu cuenta. La copia sirve por si quieres guardarlos aparte.' : 'El diario, tus mazos y tus guías viven solo en este navegador. Descarga una copia de vez en cuando y para pasarlos a otro móvil u ordenador: allí, elige «Cargar copia» y se juntan sin duplicar.'}</p>
     <p><button class="pri" id="baja">Descargar copia</button><button id="csv">Exportar partidas a CSV</button></p><label for="sube">Cargar copia</label><input type="file" id="sube" accept=".json,application/json"><p id="msg" aria-live="polite"></p>
-    <p class="nota">En iPhone, añade la web a la pantalla de inicio: Safari puede borrar los datos de las webs que no se abren en varios días.</p>
+    ${hayNube ? '' : '<p class="nota">En iPhone, añade la web a la pantalla de inicio: Safari puede borrar los datos de las webs que no se abren en varios días.</p>'}
     <h2>Guardado aquí</h2><p>${mio.partidas.length} partidas, ${mio.torneos.length} torneos, ${mio.mazos.length} mazos y ${mio.guias.length} guías.</p><p><button id="todo">Borrar todo</button></p>`,
   al: v => {
     const $ = s => v.querySelector(s), msg = t => { $('#msg').textContent = t; };
@@ -245,6 +292,6 @@ async function copia(z) {
         if (guardarMio()) msg(`Copia cargada: ${n} elementos nuevos.`);
       } catch { msg('Ese archivo no es una copia de esta web.'); }
     };
-    $('#todo').onclick = async () => { if (!confirm('¿Borrar todas tus partidas, torneos, mazos y guías de este navegador? No se puede deshacer.')) return; for (const k of ['mazos', 'torneos', 'partidas', 'guias']) mio[k] = []; mio.ajustes = {}; guardarMio(); for (const k of Object.keys(await textos.todos())) await textos.quitar(k); dispatchEvent(new Event('mesa:repintar')); };
+    $('#todo').onclick = async () => { if (!confirm(`¿Borrar todas tus partidas, torneos, mazos y guías${hayNube ? ' de tu cuenta, en todos tus dispositivos' : ' de este navegador'}? No se puede deshacer.`)) return; for (const k of ['mazos', 'torneos', 'partidas', 'guias']) mio[k] = []; mio.ajustes = {}; guardarMio(); for (const k of Object.keys(await textos.todos())) await textos.quitar(k); dispatchEvent(new Event('mesa:repintar')); };
   } };
 }

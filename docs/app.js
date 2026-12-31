@@ -3,6 +3,8 @@ import { mimazo } from './mimazo.js';
 import { diario } from './diario.js';
 import { guias, guia } from './guias.js';
 import { fichas } from './fichas.js';
+import { duelo } from './duelo.js';
+import { cuenta, hayNube, sesion, estadoNube } from './nube.js';
 const $v = document.getElementById('v');
 document.addEventListener('error', e => {
   const i = e.target; if (i.tagName !== 'IMG') return;
@@ -72,15 +74,19 @@ const vistas = {
       <h2>Clasificación</h2>${t.jugadores.slice(0, 32).map(j => `<details><summary>${j.p}.º ${esc(j.n)} ${j.r ? `(${j.r.join('-')})` : ''}<small>${esc(nombre(z, j.m))}</small></summary>${j.l ? rejilla(j.l, C) + botones(j.l) : '<p class="nota">Lista no publicada.</p>'}</details>`).join('')}`;
   },
 };
-Object.assign(vistas, { mimazo, diario, guias, guia, fichas });
+Object.assign(vistas, { mimazo, diario, guias, guia, fichas, duelo, cuenta });
+const PRIVADAS = ['diario'];
+const $cta = document.getElementById('cta'), pintaCuenta = () => { $cta.hidden = !hayNube; $cta.textContent = sesion()?.nombre || 'Entrar'; $cta.title = estadoNube(); $cta.classList.toggle('ojo', /^(No se|Sin|La sesi)/.test(estadoNube())); const e = document.getElementById('est'); if (e) e.textContent = estadoNube(); };
+addEventListener('mesa:nube', pintaCuenta); pintaCuenta();
 
 let turno = 0;
 async function ruta() {
   const yo = ++turno, [camino, q] = (location.hash.slice(2) || 'meta').split('?'), [s, ...r] = camino.split('/');
-  const act = { mazo: 'meta', torneo: 'torneos', guia: 'guias', fichas: 'diario', prob: 'mimazo' }[s] || s;
+  pintaCuenta();
+  const act = { mazo: 'meta', torneo: 'torneos', guia: 'guias', fichas: 'diario', prob: 'mimazo', duelo: 'mimazo', cuenta: '' }[s] ?? s;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === `#/${act}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   let h;
-  try { h = await (Object.hasOwn(vistas, s) ? vistas[s] : vistas.meta)(decodeURIComponent(r.join('/')), new URLSearchParams(q)); }
+  try { h = await (hayNube && !sesion() && (PRIVADAS.includes(s) || camino.startsWith('guia/mia')) ? vistas.cuenta : Object.hasOwn(vistas, s) ? vistas[s] : vistas.meta)(decodeURIComponent(r.join('/')), new URLSearchParams(q)); }
   catch (e) { h = `<h1>No se pudo abrir</h1><p>${esc(e.message)}</p><p><a href="#/meta">Volver al metajuego</a></p>`; }
   if (yo !== turno) return;
   // Una vista devuelve HTML, o { h, al } con lo que hay que conectar una vez pintada.

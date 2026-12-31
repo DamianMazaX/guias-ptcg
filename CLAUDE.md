@@ -9,8 +9,10 @@ Espacio para analizar mazos competitivos de **Pokémon TCG (físico / PTCG Live,
   - `comun.js` utilidades y almacén local, `app.js` meta/torneos/rutas, `mimazo.js` importador, manos y probabilidad, `analisis.js` reconocimiento y propuestas (sin DOM), `diario.js` partidas y torneos, `live.js` lector de registros de TCG Live, `guias.js` guías, `fichas.js` fichas por rival para presenciales (`#/fichas/<mazo>`).
   - `estilo.css`: tema Pokédex propio (carcasa roja, lente, pantalla con marco), claro y oscuro. Inspirado en un diseño ajeno: no copiar sus gráficos.
   - Disrupción en `prob.js`: `EFECTOS`, `disrupcion`, `salidasPorDefecto`. `y: 1` en `cartas.json` = Pokémon Incoloro con habilidad (lo anula la Torre del Team Rocket).
-  - Diario, mazos y guías propias viven en `localStorage` (`mesa.v1`) e IndexedDB: no cambiar esas claves sin migrar, o los usuarios pierden sus datos. Todo texto externo pasa por `esc()`.
-  - Al tocar JS/CSS, subir el número de `N` en `docs/sw.js`. Tests: `test-prob`, `test-live`, `test-analisis`.
+  - `nube.js` cuentas y sincronización con Supabase (`config.js` vacío = solo navegador; esquema en `supabase/esquema.sql`). Una fila por partida, torneo, mazo o guía; la copia local permite apuntar sin cobertura. En `config.js` solo la clave publishable, nunca la secret.
+  - `duelo.js` enfrenta dos mazos: a mano abre TCG Masters (ajeno; solo iframe y enlace, no copiar su código) y en automático usa `azar.js` (estadística con cruces reales, no juega cartas). `sprites.js` selector; nombres válidos en `data/sprites.json`.
+  - Diario, mazos y guías propias viven en `localStorage` (`mesa.v1`, o `mesa.u.<id>` con cuenta) e IndexedDB: no cambiar esas claves sin migrar, o los usuarios pierden sus datos. Todo texto externo pasa por `esc()`.
+  - Al tocar JS/CSS, subir el número de `N` en `docs/sw.js`. Tests: `test-prob`, `test-live`, `test-analisis`, `test-azar`.
   - El repositorio es público: nunca claves, correos ni datos personales.
 - `transcripciones/`: textos de vídeos de YouTube. Material ajeno: no se publica ni se copia en las guías; se resume con palabras propias y se enlaza el vídeo.
 - `listas/`: listas de prueba en formato PTCG Live.

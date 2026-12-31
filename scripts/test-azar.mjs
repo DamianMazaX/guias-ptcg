@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import { tasa, serie, torneo } from '../docs/azar.js';
+const cerca = (a, b, d) => assert(Math.abs(a - b) < d, `${a} ${b}`);
+assert.equal(serie(tasa(null, null, null)).media, 500);
+cerca(serie(tasa([600, 400, 0], [500, 500, 0], [500, 500, 0])).media, 597, 2);
+const s = serie(tasa([600, 400, 0])); assert(s.bajo > 0.56 && s.alto < 0.64 && s.bajo < 0.597 && s.alto > 0.597);
+const A = tasa([10, 20, 5], [55, 45, 0], [48, 52, 0]), B = tasa([20, 10, 5], [48, 52, 0], [55, 45, 0]);
+cerca(serie(A).media + serie(B).media, 1000, 2);
+const t = torneo([{ n: 1, t: { fijo: 0.5 } }], 4, 200000); cerca(t[2], 0.375, 0.006); cerca(t[4], 0.0625, 0.004); cerca(t.reduce((a, b) => a + b), 1, 1e-9);
+console.log('Azar: OK');

@@ -9,7 +9,7 @@ const comp = L => L.lista.map(x => `${x.n} ${x.k}`).join(',');
 export async function mimazo(sub) {
   if (!Object.hasOwn(SUB, sub)) sub = '';
   const [C, z] = await Promise.all([datos('data/cartas.json'), datos('data/mazos.json')]);
-  const h = `<h1>Mi mazo</h1><div class="seg">${Object.entries(SUB).map(([k, n]) => `<a href="#/mimazo${k ? `/${k}` : ''}" ${k === sub ? 'aria-current="true"' : ''}>${n}</a>`).join('')}</div>
+  const h = `<h1>Mi mazo</h1><div class="seg">${Object.entries(SUB).map(([k, n]) => `<a href="#/mimazo${k ? `/${k}` : ''}" ${k === sub ? 'aria-current="true"' : ''}>${n}</a>`).join('')}<a href="#/duelo">Enfrentar</a></div>
     <details id="caja" ${sessionStorage.lista ? '' : 'open'}><summary><b>Lista</b><small id="queLista"></small></summary>
       ${mio.mazos.length ? `<label for="sel">Tus mazos guardados</label><select id="sel"><option value="">Elegir…</option>${opciones(Object.fromEntries(mio.mazos.map(m => [m.id, m.nombre])))}</select>` : ''}
       <label for="li">Pega la lista exportada de PTCG Live</label><textarea id="li" spellcheck="false" placeholder="4 Dreepy TWM 128&#10;4 Drakloak TWM 129&#10;…">${esc(sessionStorage.lista || '')}</textarea>
